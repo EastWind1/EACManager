@@ -32,7 +32,7 @@ jobs:
           - 6379:6379
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Init database schema
         env:
@@ -45,17 +45,17 @@ jobs:
           psql -f ./init_schema.sql
 
       - name: Set up JDK 25
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           java-version: "25"
           distribution: "temurin"
-          settings-path: ${{ github.workspace }}
           cache: "maven"
 
       - name: Set up Go
-        uses: actions/setup-go@v4
+        uses: actions/setup-go@v7
         with:
-          go-version: "1.27"
+          go-version-file: 'backend-go/go.mod'
+          cache-dependency-path: 'backend-go/go.sum'
 
       - name: Set up vite+
         uses: voidzero-dev/setup-vp@v1.22.0
