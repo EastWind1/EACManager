@@ -1,6 +1,5 @@
 package pers.eastwind.billmanager.security.model;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;

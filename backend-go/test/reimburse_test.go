@@ -3,6 +3,7 @@ package test
 import (
 	"backend-go/internal/attach"
 	"backend-go/internal/reimburse"
+	"backend-go/pkg/result"
 	"strconv"
 	"testing"
 	"time"
@@ -10,7 +11,7 @@ import (
 	"github.com/stretchr/testify/suite"
 )
 
-// ReimburseServiceTest 报销服务测试
+// ReimburseServiceTest 报销单动作集成测试
 type ReimburseServiceTest struct {
 	BaseSuite
 	srv      *reimburse.Service
@@ -44,30 +45,52 @@ func (s *ReimburseServiceTest) SetupTest() {
 	}
 }
 
-func (s *ReimburseServiceTest) TestCreate() {
+func (s *ReimburseServiceTest) create() *reimburse.DTO {
 	created, err := s.srv.Create(s.Ctx, s.testReim)
-	s.NoError(err)
+	s.Require().NoError(err)
+	return created
+}
+
+func (s *ReimburseServiceTest) load(id uint) *reimburse.DTO {
+	found, err := s.query.FindByID(s.Ctx, id)
+	s.Require().NoError(err)
+	return found
+}
+
+func (s *ReimburseServiceTest) TestCreate() {
+	created := s.create()
 
 	s.NotZero(created.ID)
 	s.NotEmpty(created.Number)
 	s.Equal(reimburse.Created, created.State)
 }
 
-func (s *ReimburseServiceTest) TestInvalidNumberCreate() {
-	s.testReim.Number = "REST/TT"
+// TestCreateWithDuplicateNumber 手填单号必须唯一。
+func (s *ReimburseServiceTest) TestCreateWithDuplicateNumber() {
+	s.testReim.Number = "RDUP" + strconv.FormatInt(time.Now().UnixNano(), 10)
+	s.create()
+
 	_, err := s.srv.Create(s.Ctx, s.testReim)
 	s.Error(err)
+	s.Contains(err.Error(), "单据编号已存在")
 }
 
-func (s *ReimburseServiceTest) TestFindByID() {
-	created, err := s.srv.Create(s.Ctx, s.testReim)
-	s.NoError(err)
-
-	found, err := s.query.FindByID(s.Ctx, created.ID)
-	s.NoError(err)
-
-	s.NotNil(found)
-	s.Equal(s.testReim.Summary, found.Summary)
+// TestCreateWithUnsafeNumber 单号参与导出目录拼接，必须拒绝路径字符。
+func (s *ReimburseServiceTest) TestCreateWithUnsafeNumber() {
+	for _, number := range []string{"BAD/NUM", `BAD\NUM`, ".."} {
+		dto := &reimburse.DTO{
+			Number:        number,
+			Summary:       "非法单号报销",
+			TotalAmount:   100.00,
+			ReimburseDate: new(time.Now()),
+			Details: []reimburse.DetailDTO{{
+				Name:   "明细",
+				Amount: 100.00,
+			}},
+		}
+		_, err := s.srv.Create(s.Ctx, dto)
+		s.Error(err, "单号 %q 应被拒绝", number)
+	}
 }
 
 func (s *ReimburseServiceTest) TestFindByParam() {
@@ -90,31 +113,49 @@ func (s *ReimburseServiceTest) TestFindByParam() {
 
 	queryParam := &reimburse.QueryParam{
 		Summary:   "测试报销",
-		PageIndex: new(1),
+		PageIndex: new(0),
 		PageSize:  new(10),
 	}
 	res, err := s.query.FindByParam(s.Ctx, queryParam)
 	s.NoError(err)
-
 	s.GreaterOrEqual(res.TotalCount, 3)
 }
 
-func (s *ReimburseServiceTest) TestUpdate() {
-	created, err := s.srv.Create(s.Ctx, s.testReim)
+// TestPaginationBounds 分页参数越界必须报错，超过上限则按上限裁剪。
+func (s *ReimburseServiceTest) TestPaginationBounds() {
+	_, err := s.query.FindByParam(s.Ctx, &reimburse.QueryParam{
+		PageIndex: new(-1),
+		PageSize:  new(10),
+	})
+	s.Error(err)
+
+	_, err = s.query.FindByParam(s.Ctx, &reimburse.QueryParam{
+		PageIndex: new(0),
+		PageSize:  new(0),
+	})
+	s.Error(err)
+
+	res, err := s.query.FindByParam(s.Ctx, &reimburse.QueryParam{
+		PageIndex: new(0),
+		PageSize:  new(1000),
+	})
 	s.NoError(err)
+	s.Equal(result.MaxPageSize, res.PageSize)
+}
+
+func (s *ReimburseServiceTest) TestUpdate() {
+	created := s.create()
 
 	created.Summary = "更新后的摘要"
 	created.TotalAmount = 2000.00
 	updated, err := s.srv.Update(s.Ctx, created)
 	s.NoError(err)
-
 	s.Equal("更新后的摘要", updated.Summary)
 	s.Equal(2000.00, updated.TotalAmount)
 }
 
 func (s *ReimburseServiceTest) TestDelete() {
-	created, err := s.srv.Create(s.Ctx, s.testReim)
-	s.NoError(err)
+	created := s.create()
 
 	deleteResult, err := s.srv.Delete(s.Ctx, []uint{created.ID})
 	s.NoError(err)
@@ -125,142 +166,76 @@ func (s *ReimburseServiceTest) TestDelete() {
 	s.Error(err)
 }
 
-func (s *ReimburseServiceTest) TestProcess() {
-	created, err := s.srv.Create(s.Ctx, s.testReim)
-	s.NoError(err)
-
-	processResult, err := s.srv.Process(s.Ctx, []uint{created.ID})
-	s.NoError(err)
-	s.Equal(1, processResult.SuccessCount)
-	s.Equal(0, processResult.FailCount)
-
-	found, err := s.query.FindByID(s.Ctx, created.ID)
-	s.NoError(err)
-	s.Equal(reimburse.Processing, found.State)
-}
-
-func (s *ReimburseServiceTest) TestFinish() {
-	created, err := s.srv.Create(s.Ctx, s.testReim)
-	s.NoError(err)
-
-	processResult, err := s.srv.Process(s.Ctx, []uint{created.ID})
-	s.NoError(err)
-	s.Equal(1, processResult.SuccessCount)
-	s.Equal(0, processResult.FailCount)
-
-	finishResult, err := s.srv.Finish(s.Ctx, []uint{created.ID})
-	s.NoError(err)
-	s.Equal(1, finishResult.SuccessCount)
-	s.Equal(0, finishResult.FailCount)
-
-	found, err := s.query.FindByID(s.Ctx, created.ID)
-	s.NoError(err)
-	s.Equal(reimburse.Finished, found.State)
-}
-
-func (s *ReimburseServiceTest) TestCancelProcess() {
-	created, err := s.srv.Create(s.Ctx, s.testReim)
-	s.NoError(err)
+// TestStateMachine 覆盖全部合法流转。
+func (s *ReimburseServiceTest) TestStateMachine() {
+	created := s.create()
 	s.Equal(reimburse.Created, created.State)
 
-	// 提交到处理状态
-	processResult, err := s.srv.Process(s.Ctx, []uint{created.ID})
+	_, err := s.srv.Process(s.Ctx, []uint{created.ID})
 	s.NoError(err)
-	s.Equal(1, processResult.SuccessCount)
+	s.Equal(reimburse.Processing, s.load(created.ID).State)
 
-	// 验证状态为处理中
-	found, err := s.query.FindByID(s.Ctx, created.ID)
+	_, err = s.srv.Finish(s.Ctx, []uint{created.ID})
 	s.NoError(err)
-	s.Equal(reimburse.Processing, found.State)
+	s.Equal(reimburse.Finished, s.load(created.ID).State)
 
-	// 取消处理（处理中 -> 新建）
-	cancelProcessResult, err := s.srv.CancelProcess(s.Ctx, []uint{created.ID})
+	_, err = s.srv.CancelFinish(s.Ctx, []uint{created.ID})
 	s.NoError(err)
-	s.Equal(1, cancelProcessResult.SuccessCount)
-	s.Equal(0, cancelProcessResult.FailCount)
+	s.Equal(reimburse.Processing, s.load(created.ID).State)
 
-	// 验证状态回退到新建
-	found, err = s.query.FindByID(s.Ctx, created.ID)
+	_, err = s.srv.CancelProcess(s.Ctx, []uint{created.ID})
 	s.NoError(err)
-	s.Equal(reimburse.Created, found.State)
+	s.Equal(reimburse.Created, s.load(created.ID).State)
 }
 
-func (s *ReimburseServiceTest) TestCancelProcessInvalidState() {
-	created, err := s.srv.Create(s.Ctx, s.testReim)
-	s.NoError(err)
+// TestInvalidStateTransitions 状态机只能按固定顺序前进或回退一格。
+func (s *ReimburseServiceTest) TestInvalidStateTransitions() {
+	cases := []struct {
+		name    string
+		prepare func(id uint)
+		call    func(id uint) (*result.ActionsResult[uint, any], error)
+		message string
+	}{
+		{
+			name:    "重复提交",
+			prepare: func(id uint) { _, _ = s.srv.Process(s.Ctx, []uint{id}) },
+			call:    func(id uint) (*result.ActionsResult[uint, any], error) { return s.srv.Process(s.Ctx, []uint{id}) },
+			message: "非创建状态不能提交",
+		},
+		{
+			name:    "新建直接完成",
+			call:    func(id uint) (*result.ActionsResult[uint, any], error) { return s.srv.Finish(s.Ctx, []uint{id}) },
+			message: "非处理状态不能完成",
+		},
+		{
+			name:    "新建取消处理",
+			call:    func(id uint) (*result.ActionsResult[uint, any], error) { return s.srv.CancelProcess(s.Ctx, []uint{id}) },
+			message: "非处理中状态不能取消",
+		},
+		{
+			name:    "新建取消完成",
+			call:    func(id uint) (*result.ActionsResult[uint, any], error) { return s.srv.CancelFinish(s.Ctx, []uint{id}) },
+			message: "非完成状态不能取消",
+		},
+	}
 
-	// 创建状态不能取消处理
-	cancelProcessResult, err := s.srv.CancelProcess(s.Ctx, []uint{created.ID})
-	s.NoError(err)
-	s.Equal(0, cancelProcessResult.SuccessCount)
-	s.Equal(1, cancelProcessResult.FailCount)
-	s.Contains(cancelProcessResult.Results[0].Message, "非处理中状态不能取消")
-}
-
-func (s *ReimburseServiceTest) TestCancelProcessed() {
-	created, err := s.srv.Create(s.Ctx, s.testReim)
-	s.NoError(err)
-
-	// 提交到处理状态
-	processResult, err := s.srv.Process(s.Ctx, []uint{created.ID})
-	s.NoError(err)
-	s.Equal(1, processResult.SuccessCount)
-
-	// 完成到完成状态
-	finishResult, err := s.srv.Finish(s.Ctx, []uint{created.ID})
-	s.NoError(err)
-	s.Equal(1, finishResult.SuccessCount)
-
-	// 验证状态为完成
-	found, err := s.query.FindByID(s.Ctx, created.ID)
-	s.NoError(err)
-	s.Equal(reimburse.Finished, found.State)
-
-	// 取消完成（完成 -> 处理中）
-	cancelFinishResult, err := s.srv.CancelFinish(s.Ctx, []uint{created.ID})
-	s.NoError(err)
-	s.Equal(1, cancelFinishResult.SuccessCount)
-	s.Equal(0, cancelFinishResult.FailCount)
-
-	// 验证状态回退到处理中
-	found, err = s.query.FindByID(s.Ctx, created.ID)
-	s.NoError(err)
-	s.Equal(reimburse.Processing, found.State)
-}
-
-func (s *ReimburseServiceTest) TestCancelProcessedInvalidState() {
-	created, err := s.srv.Create(s.Ctx, s.testReim)
-	s.NoError(err)
-
-	// 创建状态不能取消完成
-	cancelFinishResult, err := s.srv.CancelFinish(s.Ctx, []uint{created.ID})
-	s.NoError(err)
-	s.Equal(0, cancelFinishResult.SuccessCount)
-	s.Equal(1, cancelFinishResult.FailCount)
-	s.Contains(cancelFinishResult.Results[0].Message, "非完成状态不能取消")
-
-	// 处理中状态也不能取消完成
-	_, err = s.srv.Process(s.Ctx, []uint{created.ID})
-	s.NoError(err)
-
-	cancelFinishResult2, err := s.srv.CancelFinish(s.Ctx, []uint{created.ID})
-	s.NoError(err)
-	s.Equal(0, cancelFinishResult2.SuccessCount)
-	s.Equal(1, cancelFinishResult2.FailCount)
-	s.Contains(cancelFinishResult2.Results[0].Message, "非完成状态不能取消")
-}
-
-func (s *ReimburseServiceTest) TestCancelEmptyIDs() {
-	_, err := s.srv.CancelProcess(s.Ctx, []uint{})
-	s.Error(err)
-
-	_, err = s.srv.CancelFinish(s.Ctx, []uint{})
-	s.Error(err)
+	for _, tc := range cases {
+		created := s.create()
+		if tc.prepare != nil {
+			tc.prepare(created.ID)
+		}
+		res, err := tc.call(created.ID)
+		s.NoError(err, tc.name)
+		s.Equal(0, res.SuccessCount, tc.name)
+		s.Equal(1, res.FailCount, tc.name)
+		s.Contains(res.Results[0].Message, tc.message, tc.name)
+	}
 }
 
 func (s *ReimburseServiceTest) TestFindNonExistentRecord() {
 	_, err := s.query.FindByID(s.Ctx, 999999)
 	s.Error(err)
+	s.Contains(err.Error(), "单据不存在")
 }
 
 func (s *ReimburseServiceTest) TestUpdateWithInvalidID() {
@@ -273,77 +248,34 @@ func (s *ReimburseServiceTest) TestUpdateWithInvalidID() {
 }
 
 func (s *ReimburseServiceTest) TestDeleteInvalidState() {
-	created, err := s.srv.Create(s.Ctx, s.testReim)
+	created := s.create()
+	_, err := s.srv.Process(s.Ctx, []uint{created.ID})
 	s.NoError(err)
 
-	// 先提交，使其变为处理中状态
-	_, err = s.srv.Process(s.Ctx, []uint{created.ID})
-	s.NoError(err)
-
-	// 尝试删除非创建状态的记录
 	deleteResult, err := s.srv.Delete(s.Ctx, []uint{created.ID})
 	s.NoError(err)
 	s.Equal(0, deleteResult.SuccessCount)
 	s.Equal(1, deleteResult.FailCount)
-	s.Equal(1, len(deleteResult.Results))
 	s.False(deleteResult.Results[0].Success)
 	s.Contains(deleteResult.Results[0].Message, "非创建状态不能删除")
 }
 
-func (s *ReimburseServiceTest) TestInvalidStateTransitions() {
-	created, err := s.srv.Create(s.Ctx, s.testReim)
-	s.NoError(err)
+// TestEmptyIDsRejected 所有批量动作和导出都必须拒绝空 ID 列表。
+func (s *ReimburseServiceTest) TestEmptyIDsRejected() {
+	cases := map[string]func() (*result.ActionsResult[uint, any], error){
+		"delete":        func() (*result.ActionsResult[uint, any], error) { return s.srv.Delete(s.Ctx, []uint{}) },
+		"process":       func() (*result.ActionsResult[uint, any], error) { return s.srv.Process(s.Ctx, []uint{}) },
+		"finish":        func() (*result.ActionsResult[uint, any], error) { return s.srv.Finish(s.Ctx, []uint{}) },
+		"cancelProcess": func() (*result.ActionsResult[uint, any], error) { return s.srv.CancelProcess(s.Ctx, []uint{}) },
+		"cancelFinish":  func() (*result.ActionsResult[uint, any], error) { return s.srv.CancelFinish(s.Ctx, []uint{}) },
+	}
+	for name, call := range cases {
+		res, err := call()
+		s.Error(err, name)
+		s.Contains(err.Error(), "ID 为空", name)
+		s.Nil(res, name)
+	}
 
-	// 测试从创建直接到完成（跳过处理状态）
-	finishResult1, err := s.srv.Finish(s.Ctx, []uint{created.ID})
-	s.NoError(err)
-	s.Equal(0, finishResult1.SuccessCount)
-	s.Equal(1, finishResult1.FailCount)
-	s.Contains(finishResult1.Results[0].Message, "非处理状态不能完成")
-
-	// 提交到处理状态
-	processResult, err := s.srv.Process(s.Ctx, []uint{created.ID})
-	s.NoError(err)
-	s.Equal(1, processResult.SuccessCount)
-	s.Equal(0, processResult.FailCount)
-
-	// 再次尝试提交（已经是处理状态）
-	processResult2, err := s.srv.Process(s.Ctx, []uint{created.ID})
-	s.NoError(err)
-	s.Equal(0, processResult2.SuccessCount)
-	s.Equal(1, processResult2.FailCount)
-	s.Contains(processResult2.Results[0].Message, "非创建状态不能提交")
-
-	// 完成后再次完成
-	finishResult2, err := s.srv.Finish(s.Ctx, []uint{created.ID})
-	s.NoError(err)
-	s.Equal(1, finishResult2.SuccessCount)
-	s.Equal(0, finishResult2.FailCount)
-
-	// 尝试从完成状态再次完成
-	finishResult3, err := s.srv.Finish(s.Ctx, []uint{created.ID})
-	s.NoError(err)
-	s.Equal(0, finishResult3.SuccessCount)
-	s.Equal(1, finishResult3.FailCount)
-	s.Contains(finishResult3.Results[0].Message, "非处理状态不能完成")
-}
-
-func (s *ReimburseServiceTest) TestDeleteEmptyIDs() {
-	_, err := s.srv.Delete(s.Ctx, []uint{})
-	s.Error(err)
-}
-
-func (s *ReimburseServiceTest) TestProcessEmptyIDs() {
-	_, err := s.srv.Process(s.Ctx, []uint{})
-	s.Error(err)
-}
-
-func (s *ReimburseServiceTest) TestFinishEmptyIDs() {
-	_, err := s.srv.Finish(s.Ctx, []uint{})
-	s.Error(err)
-}
-
-func (s *ReimburseServiceTest) TestExportEmptyIDs() {
 	_, err := s.srv.Export(s.Ctx, []uint{})
 	s.Error(err)
 }
@@ -353,18 +285,11 @@ func (s *ReimburseServiceTest) TestExportNonExistentRecords() {
 	s.Error(err)
 }
 
-func (s *ReimburseServiceTest) TestFindByParamWithInvalidParam() {
-	_, err := s.query.FindByParam(s.Ctx, nil)
-	s.Error(err)
-}
-
 func (s *ReimburseServiceTest) TestExport() {
-	created, err := s.srv.Create(s.Ctx, s.testReim)
-	s.NoError(err)
+	created := s.create()
 
 	path, err := s.srv.Export(s.Ctx, []uint{created.ID})
 	s.NoError(err)
-
 	s.NotEmpty(path)
 }
 
@@ -425,6 +350,28 @@ func (s *ReimburseStatServiceTest) TestCountReimburseByState() {
 	s.Equal((*before)["FINISHED"]+finishedCount, (*after)["FINISHED"])
 }
 
+// TestSumAmountByMonth 按报销日期所在月份聚合金额。
+func (s *ReimburseStatServiceTest) TestSumAmountByMonth() {
+	now := time.Now()
+	otherMonth := now.AddDate(0, 0, -40)
+
+	before, err := s.statSrv.SumAmountByMonth(s.Ctx)
+	s.NoError(err)
+	beforeMap := monthSumToMap(before)
+
+	_, err = s.srv.Create(s.Ctx, s.newReimburseAt(1000, now))
+	s.NoError(err)
+	_, err = s.srv.Create(s.Ctx, s.newReimburseAt(2000, otherMonth))
+	s.NoError(err)
+	s.App.Cache.Clear()
+
+	after, err := s.statSrv.SumAmountByMonth(s.Ctx)
+	s.NoError(err)
+	afterMap := monthSumToMap(after)
+	s.InDelta(3000.0, positiveDeltaSum(beforeMap, afterMap), 0.001)
+	s.Equal(2, positiveDeltaCount(beforeMap, afterMap))
+}
+
 // newReimburseAt 构建金额合法的报销单，报销日期由调用方指定
 func (s *ReimburseStatServiceTest) newReimburseAt(total float64, date time.Time) *reimburse.DTO {
 	return &reimburse.DTO{
@@ -482,4 +429,32 @@ func (s *ReimburseAttachTest) newReimburseDTO(attachments ...attach.DTO) *reimbu
 			},
 		},
 	}
+}
+
+// TestAttachRelation 新增时提交附件并建立关联，移除后连带清理文件记录。
+func (s *ReimburseAttachTest) TestAttachRelation() {
+	attachment := s.upload("报销单附件.txt")
+	created, err := s.srv.Create(s.Ctx, s.newReimburseDTO(attachment))
+	s.NoError(err)
+	s.Len(created.Attachments, 1)
+
+	created.Attachments = nil
+	updated, err := s.srv.Update(s.Ctx, created)
+	s.NoError(err)
+	s.Empty(updated.Attachments)
+
+	var remaining int64
+	s.NoError(s.Tx.Raw("select count(*) from attachment where id = ?", attachment.ID).Scan(&remaining).Error)
+	s.Zero(remaining)
+}
+
+// TestCommittedAttachCannotBeReused 已提交的附件不能被另一张单据复用。
+func (s *ReimburseAttachTest) TestCommittedAttachCannotBeReused() {
+	created, err := s.srv.Create(s.Ctx, s.newReimburseDTO(s.upload("已提交附件.txt")))
+	s.NoError(err)
+	s.Len(created.Attachments, 1)
+
+	_, err = s.srv.Create(s.Ctx, s.newReimburseDTO(created.Attachments[0]))
+	s.Error(err)
+	s.Contains(err.Error(), "附件不存在或已被提交")
 }

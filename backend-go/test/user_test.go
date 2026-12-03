@@ -63,40 +63,115 @@ func (s *UserServiceTest) adminContext(ctx context.Context) context.Context {
 	return security.SetUserToCtx(ctx, full)
 }
 
-func (s *UserServiceTest) TestCreate() {
+func (s *UserServiceTest) create() *user.DTO {
 	created, err := s.srv.Create(s.Ctx, s.testUser)
-	s.NoError(err)
+	s.Require().NoError(err)
+	return created
+}
+
+func (s *UserServiceTest) TestCreate() {
+	created := s.create()
 
 	s.NotZero(created.ID)
 	s.Equal("testUser", created.Username)
 	s.Equal("测试用户", created.Name)
 }
 
-func (s *UserServiceTest) TestFindByUsername() {
-	_, err := s.srv.Create(s.Ctx, s.testUser)
-	s.NoError(err)
+// TestCreateDuplicateUsername 用户名唯一性由数据库约束兜底。
+func (s *UserServiceTest) TestCreateDuplicateUsername() {
+	s.create()
 
-	found, err := s.App.Security.Authenticate.FindByUsername(s.Ctx, s.testUser.Username)
-	s.NoError(err)
-
-	s.NotNil(found)
-	s.Equal(s.testUser.Username, found.Username)
+	duplicate := &user.DTO{
+		AuthorityUser: security.AuthorityUser{Username: "testUser", Password: "password123", Roles: []security.RoleDTO{{Code: "USER"}}},
+		Name:          "重复用户",
+	}
+	_, err := s.srv.Create(s.Ctx, duplicate)
+	s.Error(err)
+	s.Contains(err.Error(), "用户名已存在")
 }
 
 func (s *UserServiceTest) TestLogin() {
-	_, err := s.srv.Create(s.Ctx, s.testUser)
-	s.NoError(err)
+	s.create()
 
 	res, err := s.srv.Login(s.Ctx, "testUser", "password123")
 	s.NoError(err)
-
 	s.NotNil(res)
 	s.NotEmpty(res.Token)
 	s.NotNil(res.User)
 	s.Equal("testUser", res.User.Username)
 }
 
-func (s *UserServiceTest) TestGetAll() {
+func (s *UserServiceTest) TestLoginWithWrongPassword() {
+	s.create()
+
+	_, err := s.srv.Login(s.Ctx, "testUser", "wrong-password")
+	s.Error(err)
+	s.Contains(err.Error(), "用户名或密码错误")
+}
+
+func (s *UserServiceTest) TestLoginDisabledUser() {
+	created := s.create()
+	err := s.App.Security.Authenticate.Disable(s.Ctx, created.ID)
+	s.NoError(err)
+
+	_, err = s.srv.Login(s.Ctx, "testUser", "password123")
+	s.Error(err)
+	s.Contains(err.Error(), "用户已禁用")
+}
+
+// TestUpdateCannotChangeUsername 用户名是账户定位标识，只能改资料字段。
+func (s *UserServiceTest) TestUpdateCannotChangeUsername() {
+	created := s.create()
+	created.Username = "changedName"
+
+	_, err := s.srv.Update(s.Ctx, created)
+	s.Error(err)
+	s.Contains(err.Error(), "用户名不能修改")
+}
+
+func (s *UserServiceTest) TestUpdate() {
+	created := s.create()
+
+	created.Name = "更新后的名称"
+	created.Phone = "13900139000"
+	updated, err := s.srv.Update(s.Ctx, created)
+	s.NoError(err)
+	s.Equal("更新后的名称", updated.Name)
+	s.Equal("13900139000", updated.Phone)
+}
+
+// TestCannotDisableSelf 当前账户不能禁用自己，否则会立刻失去登录能力。
+func (s *UserServiceTest) TestCannotDisableSelf() {
+	err := s.App.Security.Authenticate.Disable(s.Ctx, s.UserID)
+	s.Error(err)
+	s.Contains(err.Error(), "不能禁用自己")
+}
+
+// TestGetAllLimitedToSelf 非管理员用户列表只返回自己，避免按接口枚举账户。
+func (s *UserServiceTest) TestGetAllLimitedToSelf() {
+	other := &user.DTO{
+		AuthorityUser: security.AuthorityUser{Username: "scopeUser", Password: "password123", Roles: []security.RoleDTO{{Code: "USER"}}},
+		Name:          "普通用户",
+	}
+	created, err := s.srv.Create(s.Ctx, other)
+	s.Require().NoError(err)
+
+	full, err := s.App.Security.Authenticate.LoadUserById(s.Ctx, created.ID)
+	s.Require().NoError(err)
+	userCtx := security.SetUserToCtx(s.Ctx, full)
+
+	page, err := s.srv.GetAll(userCtx, &result.QueryParam{
+		PageIndex: new(0),
+		PageSize:  new(10),
+	})
+	s.NoError(err)
+	s.Equal(1, page.TotalCount)
+	s.Len(page.Items, 1)
+	s.Equal("scopeUser", page.Items[0].Username)
+}
+
+// TestGetAllForAdmin 管理员能分页看到多个账户。
+func (s *UserServiceTest) TestGetAllForAdmin() {
 	for i := range 3 {
 		newUser := &user.DTO{
 			AuthorityUser: security.AuthorityUser{Username: "user" + strconv.Itoa(i), Password: "password123", Roles: []security.RoleDTO{{Code: "ADMIN"}}},
@@ -106,65 +181,10 @@ func (s *UserServiceTest) TestGetAll() {
 		s.NoError(err)
 	}
 
-	queryParam := &result.QueryParam{
-		PageIndex: new(1),
+	res, err := s.srv.GetAll(s.Ctx, &result.QueryParam{
+		PageIndex: new(0),
 		PageSize:  new(10),
-	}
-	res, err := s.srv.GetAll(s.Ctx, queryParam)
+	})
 	s.NoError(err)
-
-	s.GreaterOrEqual(res.TotalCount, 2)
-}
-
-func (s *UserServiceTest) TestUpdate() {
-	created, err := s.srv.Create(s.Ctx, s.testUser)
-	s.NoError(err)
-
-	created.Name = "更新后的名称"
-	created.Phone = "13900139000"
-	updated, err := s.srv.Update(s.Ctx, created)
-	s.NoError(err)
-
-	s.Equal("更新后的名称", updated.Name)
-	s.Equal("13900139000", updated.Phone)
-}
-
-func (s *UserServiceTest) TestDisable() {
-	created, err := s.srv.Create(s.Ctx, s.testUser)
-	s.NoError(err)
-	err = s.App.Security.Authenticate.Disable(s.Ctx, created.ID)
-	s.NoError(err)
-}
-
-func (s *UserServiceTest) TestCreateDuplicateUsername() {
-	_, err := s.srv.Create(s.Ctx, s.testUser)
-	s.NoError(err)
-
-	duplicate := &user.DTO{
-		AuthorityUser: security.AuthorityUser{Username: "testUser", Password: "password123", Roles: []security.RoleDTO{{Code: "USER"}}},
-		Name:          "重复用户",
-	}
-	_, err = s.srv.Create(s.Ctx, duplicate)
-	s.Error(err)
-	s.Contains(err.Error(), "用户名已存在")
-}
-
-func (s *UserServiceTest) TestLoginWithWrongPassword() {
-	_, err := s.srv.Create(s.Ctx, s.testUser)
-	s.NoError(err)
-
-	_, err = s.srv.Login(s.Ctx, "testUser", "wrong-password")
-	s.Error(err)
-	s.Contains(err.Error(), "用户名或密码错误")
-}
-
-func (s *UserServiceTest) TestLoginDisabledUser() {
-	created, err := s.srv.Create(s.Ctx, s.testUser)
-	s.NoError(err)
-	err = s.App.Security.Authenticate.Disable(s.Ctx, created.ID)
-	s.NoError(err)
-
-	_, err = s.srv.Login(s.Ctx, "testUser", "password123")
-	s.Error(err)
-	s.Contains(err.Error(), "用户已禁用")
+	s.GreaterOrEqual(res.TotalCount, 3)
 }

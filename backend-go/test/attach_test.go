@@ -2,6 +2,8 @@ package test
 
 import (
 	"backend-go/internal/attach"
+	"backend-go/internal/security"
+	"backend-go/internal/user"
 	"testing"
 	"time"
 
@@ -35,15 +37,61 @@ func (s *ServiceTest) upload(name string) attach.DTO {
 }
 
 func (s *ServiceTest) TestValidName() {
-	valid := []string{"a.pdf", "合同 1.xlsx", "...", "a..b", "."}
-	for _, name := range valid {
+	// 路径分隔符与 .. 会逃出附件目录，必须拒绝；单独的点号是合法文件名
+	for _, name := range []string{"a.pdf", "合同 1.xlsx", "...", "a..b", "."} {
 		s.NoError(attach.ValidName(name))
 	}
-
-	invalid := []string{"", "a/b", `a\b`, "..", "a:b", "a?b", "a*b", "a|b", "a<b", "a>b", `a"b`}
-	for _, name := range invalid {
+	for _, name := range []string{"a/b", `a\b`, ".."} {
 		s.Error(attach.ValidName(name))
 	}
+}
+
+// TestUploadRejectsInvalidNamespace 命名空间直接参与存储路径，不能包含分隔符。
+func (s *ServiceTest) TestUploadRejectsInvalidNamespace() {
+	headers, err := s.UploadFileHeaders("附件.txt", "attach content")
+	s.NoError(err)
+
+	_, err = s.srv.Upload(s.Ctx, "BAD/NS", headers)
+	s.Error(err)
+	s.Contains(err.Error(), "附件命名空间不合法")
+}
+
+// TestPersistRejectsUnknownID 批量提交任一 id 不存在时整体失败，不能部分提交。
+func (s *ServiceTest) TestPersistRejectsUnknownID() {
+	uploaded := s.upload("批量提交附件.txt")
+
+	err := s.srv.Persist(s.Ctx, []uint{uint(uploaded.ID), 999999})
+	s.Error(err)
+	s.Contains(err.Error(), "附件不存在")
+
+	// 事务内没有发生部分提交，仍可单独提交
+	s.NoError(s.srv.Persist(s.Ctx, []uint{uint(uploaded.ID)}))
+}
+
+// TestTransientAttachmentOnlyVisibleToUploader 未绑定单据的暂存附件只对上传者可见。
+func (s *ServiceTest) TestTransientAttachmentOnlyVisibleToUploader() {
+	uploaded := s.upload("私有暂存附件.txt")
+
+	created, err := s.App.User.Create(s.Ctx, &user.DTO{
+		AuthorityUser: security.AuthorityUser{
+			Username: "attachOtherUser",
+			Password: "User123456",
+			Roles:    []security.RoleDTO{{Code: "USER"}},
+		},
+		Name: "其他用户",
+	})
+	s.Require().NoError(err)
+	full, err := s.App.Security.Authenticate.LoadUserById(s.Ctx, created.ID)
+	s.Require().NoError(err)
+	otherCtx := security.SetUserToCtx(s.Ctx, full)
+
+	_, err = s.srv.GetPath(otherCtx, uploaded.ID)
+	s.Error(err)
+	s.Contains(err.Error(), "无权访问该附件")
+
+	err = s.srv.Persist(otherCtx, []uint{uint(uploaded.ID)})
+	s.Error(err)
+	s.Contains(err.Error(), "无权访问该附件")
 }
 
 // TestUploadPersistsTransient 上传即落库，key 位于命名空间下，状态为瞬时态

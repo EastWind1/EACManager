@@ -32,9 +32,9 @@ public class AuthorizeService {
     private final PermissionRepository permissionRepository;
 
     public AuthorizeService(RoleMapper roleMapper, PermissionMapper permissionMapper, RoleRepository roleRepository,
-                           UserRoleRepository userRoleRepository,
-                           RolePermissionRepository rolePermissionRepository,
-                           PermissionRepository permissionRepository) {
+                            UserRoleRepository userRoleRepository,
+                            RolePermissionRepository rolePermissionRepository,
+                            PermissionRepository permissionRepository) {
         this.roleMapper = roleMapper;
         this.permissionMapper = permissionMapper;
         this.roleRepository = roleRepository;

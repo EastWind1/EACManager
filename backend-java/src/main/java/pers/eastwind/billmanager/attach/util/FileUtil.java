@@ -24,7 +24,7 @@ import java.util.zip.ZipOutputStream;
 
 @Slf4j
 public class FileUtil {
-    private static final Pattern BAN_CHAR = Pattern.compile("[<>:\"/\\|?*]");
+    private static final Pattern BAN_CHAR = Pattern.compile("[<>:\"/\\\\|?*]");
 
     /**
      * 校验文件名

@@ -58,6 +58,16 @@ public class AttachService {
         this.tempPath = paths.temp();
     }
 
+    private static String uniqueName(Path targetDir, Set<String> used, String name) {
+        String base = name == null || name.isBlank() ? "attachment" : name;
+        String candidate = base;
+        int repeat = 1;
+        while (!used.add(candidate) || Files.exists(targetDir.resolve(candidate))) {
+            candidate = repeat++ + "-" + base;
+        }
+        return candidate;
+    }
+
     public Path createTempFile(String prefix, String suffix) {
         try {
             return Files.createTempFile(tempPath, prefix, suffix);
@@ -89,16 +99,6 @@ public class AttachService {
             ops.add(new FileOp(FileOpType.COPY, file.path(), targetDir.resolve(name)));
         }
         fileTxService.exec(ops);
-    }
-
-    private static String uniqueName(Path targetDir, Set<String> used, String name) {
-        String base = name == null || name.isBlank() ? "attachment" : name;
-        String candidate = base;
-        int repeat = 1;
-        while (!used.add(candidate) || Files.exists(targetDir.resolve(candidate))) {
-            candidate = repeat++ + "-" + base;
-        }
-        return candidate;
     }
 
     /**

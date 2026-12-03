@@ -30,17 +30,16 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 public class AuthenticateService implements UserDetailsService {
+    public static final String AUTH_USER_CACHE = "authUser";
     private static final Pattern PASSWORD_PATTERN = Pattern.compile("[a-zA-Z0-9*\\-_^~]+");
     private static final Pattern USERNAME_PATTERN = Pattern.compile("^[A-Za-z][A-Za-z0-9_]{3,31}$");
-    public static final String AUTH_USER_CACHE = "authUser";
-
     private final AccountRepository accountRepository;
     private final RoleRepository roleRepository;
     private final AuthorizeService authorizeService;
     private final TokenService tokenService;
 
     public AuthenticateService(AccountRepository accountRepository, RoleRepository roleRepository,
-                          AuthorizeService authorizeService, TokenService tokenService) {
+                               AuthorizeService authorizeService, TokenService tokenService) {
         this.accountRepository = accountRepository;
         this.roleRepository = roleRepository;
         this.authorizeService = authorizeService;

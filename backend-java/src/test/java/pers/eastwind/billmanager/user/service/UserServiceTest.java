@@ -9,6 +9,7 @@ import pers.eastwind.billmanager.common.model.PageResult;
 import pers.eastwind.billmanager.common.model.QueryParam;
 import pers.eastwind.billmanager.security.model.RoleDTO;
 import pers.eastwind.billmanager.security.service.AuthenticateService;
+import pers.eastwind.billmanager.security.util.AuthUtil;
 import pers.eastwind.billmanager.user.model.UserDTO;
 
 import java.util.List;
@@ -38,24 +39,11 @@ class UserServiceTest extends BaseServiceTest {
         testUser.setRoles(List.of(new RoleDTO(null, "USER", "普通用户", 2, false)));
     }
 
-
-    @Test
-    @DisplayName("测试获取所有用户列表")
-    void shouldGetAllUsers() {
-        QueryParam queryParam = new QueryParam();
-        queryParam.setPageIndex(0);
-        queryParam.setPageSize(10);
-
-        PageResult<UserDTO> result = userService.getAll(queryParam);
-        assertNotNull(result);
-    }
-
     @Test
     @DisplayName("测试创建用户")
     void shouldCreateUser() {
         UserDTO createdUser = userService.create(testUser);
 
-        assertNotNull(createdUser);
         assertNotNull(createdUser.getId());
         assertEquals(testUser.getUsername(), createdUser.getUsername());
         assertEquals(testUser.getName(), createdUser.getName());
@@ -63,7 +51,7 @@ class UserServiceTest extends BaseServiceTest {
     }
 
     @Test
-    @DisplayName("测试更新用户")
+    @DisplayName("测试更新用户资料")
     void shouldUpdateUser() {
         UserDTO createdUser = userService.create(testUser);
 
@@ -71,19 +59,18 @@ class UserServiceTest extends BaseServiceTest {
         createdUser.setPhone("13800138000");
         UserDTO updatedUser = userService.update(createdUser);
 
-        assertNotNull(updatedUser);
         assertEquals("更新后的名称", updatedUser.getName());
         assertEquals("13800138000", updatedUser.getPhone());
     }
 
     @Test
-    @DisplayName("测试禁用用户")
-    void shouldDisableUser() {
+    @DisplayName("用户名不能通过资料更新修改")
+    void shouldRejectChangingUsername() {
         UserDTO createdUser = userService.create(testUser);
-        authenticateService.disable(createdUser.getId());
-        RuntimeException ex = assertThrows(RuntimeException.class,
-                () -> userService.login(testUser.getUsername(), "password123"));
-        assertTrue(ex.getMessage().contains("用户已禁用"));
+        createdUser.setUsername("changedName");
+
+        RuntimeException ex = assertThrows(RuntimeException.class, () -> userService.update(createdUser));
+        assertTrue(ex.getMessage().contains("用户名不能修改"));
     }
 
     @Test
@@ -93,9 +80,7 @@ class UserServiceTest extends BaseServiceTest {
 
         var result = userService.login(testUser.getUsername(), "password123");
 
-        assertNotNull(result);
         assertNotNull(result.token());
-        assertNotNull(result.user());
         assertEquals(testUser.getUsername(), result.user().getUsername());
     }
 
@@ -104,15 +89,6 @@ class UserServiceTest extends BaseServiceTest {
     void shouldFailLoginWithWrongPassword() {
         userService.create(testUser);
         assertThrows(RuntimeException.class, () -> userService.login(testUser.getUsername(), "wrongpassword"));
-    }
-
-    @Test
-    @DisplayName("测试加载用户信息")
-    void shouldLoadUserByUsername() {
-        userService.create(testUser);
-        var user = authenticateService.loadUserByUsername(testUser.getUsername());
-        assertNotNull(user);
-        assertEquals(testUser.getUsername(), user.getUsername());
     }
 
     @Test
@@ -127,19 +103,42 @@ class UserServiceTest extends BaseServiceTest {
         duplicate.setRoles(List.of(new RoleDTO(null, "USER", "普通用户", 2, false)));
 
         RuntimeException ex = assertThrows(RuntimeException.class, () -> userService.create(duplicate));
-        assertNotNull(ex.getMessage());
         assertTrue(ex.getMessage().contains("用户名已存在"));
     }
 
     @Test
-    @DisplayName("测试禁用用户登录失败")
+    @DisplayName("测试禁用用户后无法登录")
     void shouldFailLoginWhenDisabled() {
         UserDTO createdUser = userService.create(testUser);
         authenticateService.disable(createdUser.getId());
 
         RuntimeException ex = assertThrows(RuntimeException.class,
                 () -> userService.login(testUser.getUsername(), "password123"));
-        assertNotNull(ex.getMessage());
         assertTrue(ex.getMessage().contains("用户已禁用"));
+    }
+
+    @Test
+    @DisplayName("管理员不能禁用自己")
+    void shouldRejectDisablingSelf() {
+        Integer adminId = AuthUtil.getCurUser().getId();
+
+        RuntimeException ex = assertThrows(RuntimeException.class,
+                () -> authenticateService.disable(adminId));
+        assertTrue(ex.getMessage().contains("不能禁用自己"));
+    }
+
+    @Test
+    @DisplayName("非管理员只能看到自己的账户")
+    void shouldReturnOnlySelfForNonAdmin() {
+        setUser();
+
+        QueryParam queryParam = new QueryParam();
+        queryParam.setPageIndex(0);
+        queryParam.setPageSize(10);
+
+        PageResult<UserDTO> result = userService.getAll(queryParam);
+
+        assertEquals(1, result.totalCount());
+        assertEquals("baseTestUser", result.items().getFirst().getUsername());
     }
 }

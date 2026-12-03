@@ -30,11 +30,6 @@ public class UserController {
         this.userService = userService;
     }
 
-    public record LoginParam(
-            @NotBlank(message = "用户名不能为空") String username,
-            @NotBlank(message = "密码不能为空") String password) {
-    }
-
     @PostMapping("/token")
     public ResponseEntity<UserDTO> login(@Valid @RequestBody LoginParam param) {
         return withToken(userService.login(param.username, param.password));
@@ -95,5 +90,10 @@ public class UserController {
 
     private ResponseCookie expiredCookie(String name, String path) {
         return cookie(name, "", path, -1);
+    }
+
+    public record LoginParam(
+            @NotBlank(message = "用户名不能为空") String username,
+            @NotBlank(message = "密码不能为空") String password) {
     }
 }

@@ -51,6 +51,7 @@ public class ServiceBillQueryService {
 
     /**
      * 数据权限用户ID
+     *
      * @return 数据权限用户ID，若为 null 表示不限制
      */
     public Integer getScopeUserId() {

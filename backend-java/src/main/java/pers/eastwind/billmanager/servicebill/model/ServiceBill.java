@@ -50,4 +50,3 @@ public class ServiceBill extends AuditEntity {
     @Version
     private Integer version;
 }
-

@@ -6,14 +6,12 @@ import pers.eastwind.billmanager.common.BaseServiceTest;
 import pers.eastwind.billmanager.security.model.PermissionDTO;
 import pers.eastwind.billmanager.security.model.RoleDTO;
 import pers.eastwind.billmanager.security.permission.SecurityPermission;
-import pers.eastwind.billmanager.security.service.SecurityInitializer;
 import pers.eastwind.billmanager.security.service.AuthorizeService;
+import pers.eastwind.billmanager.security.service.SecurityInitializer;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class SecurityInitializerTest extends BaseServiceTest {
     @Autowired

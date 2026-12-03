@@ -32,6 +32,14 @@ public class TokenService {
         this.cacheService = cacheService;
     }
 
+    private static long remainingSeconds(DecodedJWT jwt) {
+        Instant expiresAt = jwt.getExpiresAtAsInstant();
+        if (expiresAt == null) {
+            return 0;
+        }
+        return Math.max(0, expiresAt.getEpochSecond() - Instant.now().getEpochSecond());
+    }
+
     public String issue(Integer userId) {
         Instant now = Instant.now();
         Algorithm algorithm = Algorithm.HMAC256(properties.getSecret());
@@ -82,13 +90,5 @@ public class TokenService {
             return;
         }
         cacheService.setFlag(BLACKLIST_CACHE, jwt.getId(), Duration.ofSeconds(ttl));
-    }
-
-    private static long remainingSeconds(DecodedJWT jwt) {
-        Instant expiresAt = jwt.getExpiresAtAsInstant();
-        if (expiresAt == null) {
-            return 0;
-        }
-        return Math.max(0, expiresAt.getEpochSecond() - Instant.now().getEpochSecond());
     }
 }

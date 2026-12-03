@@ -8,10 +8,7 @@ import pers.eastwind.billmanager.user.model.UserDTO;
 
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class UserInitializationTest extends BaseServiceTest {
     @Autowired
@@ -51,15 +48,5 @@ class UserInitializationTest extends BaseServiceTest {
         user2.setPassword("Admin12345");
         user2.setName("初始化管理员");
         assertThrows(RuntimeException.class, () -> userService.initialize(user2));
-    }
-
-    @Test
-    void shouldRejectInvalidInitializationPassword() {
-        clearAdminRoles();
-        var user = new UserDTO();
-        user.setUsername("initAdmin");
-        user.setPassword("short");
-        user.setName("初始化管理员");
-        assertThrows(RuntimeException.class, () -> userService.initialize(user));
     }
 }

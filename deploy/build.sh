@@ -19,15 +19,15 @@ mvn clean package
 # 打包 Go 后端
 echo "[2/4] 打包 Go 后端..."
 cd "$BACKEND_GO_DIR"
-
 export GOOS=linux GOARCH=amd64 CGO_ENABLED=0
+go vet ./...
 go test ./...
 go build -ldflags="-s -w" -o target/backend-go cmd/main.go
 
 # 打包前端
 echo "[3/4] 打包前端..."
 cd "$FRONTEND_DIR"
-pnpm build
+vp build
 
 # 组装交付物
 echo "[4/4] 组装部署目录..."

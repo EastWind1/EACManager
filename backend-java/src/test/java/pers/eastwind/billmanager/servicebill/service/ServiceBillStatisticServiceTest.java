@@ -27,19 +27,45 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  */
 class ServiceBillStatisticServiceTest extends BaseServiceTest {
 
+    private static final String AMOUNT_STAT_CACHE = ServiceBillStatisticService.AMOUNT_STAT_CACHE;
     @Autowired
     private ServiceBillActionService serviceBillActionService;
-
     @Autowired
     private ServiceBillQueryService queryService;
-
     @Autowired
     private ServiceBillStatisticService serviceBillStatisticService;
-
     @Autowired
     private CacheManager cacheManager;
 
-    private static final String AMOUNT_STAT_CACHE = ServiceBillStatisticService.AMOUNT_STAT_CACHE;
+    private static Map<String, BigDecimal> toMonthMap(List<MonthSumAmount> rows) {
+        Map<String, BigDecimal> map = new HashMap<>();
+        for (MonthSumAmount row : rows) {
+            map.put(row.month(), row.amount());
+        }
+        return map;
+    }
+
+    private static BigDecimal positiveDeltaSum(Map<String, BigDecimal> before, Map<String, BigDecimal> after) {
+        BigDecimal sum = BigDecimal.ZERO;
+        for (Map.Entry<String, BigDecimal> entry : after.entrySet()) {
+            BigDecimal base = before.getOrDefault(entry.getKey(), BigDecimal.ZERO);
+            if (entry.getValue().compareTo(base) > 0) {
+                sum = sum.add(entry.getValue().subtract(base));
+            }
+        }
+        return sum;
+    }
+
+    private static int positiveDeltaCount(Map<String, BigDecimal> before, Map<String, BigDecimal> after) {
+        int count = 0;
+        for (Map.Entry<String, BigDecimal> entry : after.entrySet()) {
+            BigDecimal base = before.getOrDefault(entry.getKey(), BigDecimal.ZERO);
+            if (entry.getValue().compareTo(base) > 0) {
+                count++;
+            }
+        }
+        return count;
+    }
 
     /**
      * 金额统计带缓存，测量前清空保证读到最新数据
@@ -146,35 +172,5 @@ class ServiceBillStatisticServiceTest extends BaseServiceTest {
         bill.setDetails(List.of(detail));
         bill.setAttachments(new ArrayList<>());
         return serviceBillActionService.create(bill);
-    }
-
-    private static Map<String, BigDecimal> toMonthMap(List<MonthSumAmount> rows) {
-        Map<String, BigDecimal> map = new HashMap<>();
-        for (MonthSumAmount row : rows) {
-            map.put(row.month(), row.amount());
-        }
-        return map;
-    }
-
-    private static BigDecimal positiveDeltaSum(Map<String, BigDecimal> before, Map<String, BigDecimal> after) {
-        BigDecimal sum = BigDecimal.ZERO;
-        for (Map.Entry<String, BigDecimal> entry : after.entrySet()) {
-            BigDecimal base = before.getOrDefault(entry.getKey(), BigDecimal.ZERO);
-            if (entry.getValue().compareTo(base) > 0) {
-                sum = sum.add(entry.getValue().subtract(base));
-            }
-        }
-        return sum;
-    }
-
-    private static int positiveDeltaCount(Map<String, BigDecimal> before, Map<String, BigDecimal> after) {
-        int count = 0;
-        for (Map.Entry<String, BigDecimal> entry : after.entrySet()) {
-            BigDecimal base = before.getOrDefault(entry.getKey(), BigDecimal.ZERO);
-            if (entry.getValue().compareTo(base) > 0) {
-                count++;
-            }
-        }
-        return count;
     }
 }

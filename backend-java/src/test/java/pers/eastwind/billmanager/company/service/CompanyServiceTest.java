@@ -33,13 +33,26 @@ class CompanyServiceTest extends BaseServiceTest {
     }
 
     @Test
-    @DisplayName("测试查询启用的公司列表")
-    void shouldFindEnabledCompanies() {
+    @DisplayName("启用的公司列表不包含已禁用公司")
+    void shouldExcludeDisabledCompanies() {
+        CompanyDTO createdCompany = companyService.create(newCompany);
+        companyService.disable(createdCompany.getId());
+
         QueryParam queryParam = new QueryParam();
         queryParam.setPageIndex(0);
         queryParam.setPageSize(10);
         PageResult<CompanyDTO> result = companyService.findEnabled(queryParam);
-        assertNotNull(result);
+
+        assertTrue(result.items().stream().noneMatch(c -> c.getId().equals(createdCompany.getId())));
+    }
+
+    @Test
+    @DisplayName("公司名称不能为空")
+    void shouldRejectBlankName() {
+        CompanyDTO invalid = new CompanyDTO();
+        invalid.setName("   ");
+
+        assertThrows(RuntimeException.class, () -> companyService.create(invalid));
     }
 
     @Test
@@ -82,10 +95,14 @@ class CompanyServiceTest extends BaseServiceTest {
     }
 
     @Test
-    @DisplayName("测试禁用公司")
-    void shouldDisableCompany() {
+    @DisplayName("普通编辑不会重新启用已禁用公司")
+    void shouldKeepCompanyDisabledAfterUpdate() {
         CompanyDTO createdCompany = companyService.create(newCompany);
         companyService.disable(createdCompany.getId());
+
+        createdCompany.setContactName("更新后的联系人");
+        companyService.update(createdCompany);
+
         var companies = companyService.findEnabledByName(createdCompany.getName());
         assertTrue(companies.isEmpty());
     }

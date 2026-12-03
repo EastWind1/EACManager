@@ -10,12 +10,12 @@ import pers.eastwind.billmanager.common.BaseServiceTest;
 import pers.eastwind.billmanager.common.exception.BizException;
 import pers.eastwind.billmanager.common.model.ActionsResult;
 import pers.eastwind.billmanager.security.util.AuthUtil;
-import pers.eastwind.billmanager.user.model.UserDTO;
-import pers.eastwind.billmanager.user.service.UserService;
 import pers.eastwind.billmanager.servicebill.model.ServiceBillDTO;
 import pers.eastwind.billmanager.servicebill.model.ServiceBillDetailDTO;
 import pers.eastwind.billmanager.servicebill.model.ServiceBillQueryParam;
 import pers.eastwind.billmanager.servicebill.model.ServiceBillState;
+import pers.eastwind.billmanager.user.model.UserDTO;
+import pers.eastwind.billmanager.user.service.UserService;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -67,19 +67,6 @@ class ServiceBillActionServiceTest extends BaseServiceTest {
     }
 
     @Test
-    @DisplayName("测试根据ID查找服务单")
-    void shouldFindServiceBillById() {
-        ServiceBillDTO newBill = createTestServiceBill();
-        ServiceBillDTO createdBill = serviceBillActionService.create(newBill);
-
-        ServiceBillDTO foundBill = queryService.findFullById(createdBill.getId());
-
-        assertNotNull(foundBill);
-        assertEquals(createdBill.getId(), foundBill.getId());
-        assertEquals(createdBill.getProjectName(), foundBill.getProjectName());
-    }
-
-    @Test
     @DisplayName("测试创建服务单")
     void shouldCreateServiceBill() {
         ServiceBillDTO newBill = createTestServiceBill();
@@ -122,6 +109,41 @@ class ServiceBillActionServiceTest extends BaseServiceTest {
     }
 
     @Test
+    @DisplayName("手填单号重复时拒绝创建")
+    void shouldRejectDuplicateNumber() {
+        ServiceBillDTO first = createTestServiceBill();
+        first.setNumber("DUP-S-001");
+        serviceBillActionService.create(first);
+
+        ServiceBillDTO duplicate = createTestServiceBill();
+        duplicate.setNumber("DUP-S-001");
+        RuntimeException ex = assertThrows(RuntimeException.class, () -> serviceBillActionService.create(duplicate));
+        assertTrue(ex.getMessage().contains("单据编号已存在"));
+    }
+
+    @Test
+    @DisplayName("单号参与导出目录拼接，必须拒绝路径字符")
+    void shouldRejectUnsafeNumber() {
+        for (String number : List.of("BAD/NUM", "BAD\\NUM", "..")) {
+            ServiceBillDTO bill = createTestServiceBill();
+            bill.setNumber(number);
+            assertThrows(RuntimeException.class, () -> serviceBillActionService.create(bill), number);
+        }
+    }
+
+    @Test
+    @DisplayName("分页大小超过上限时按上限裁剪")
+    void shouldCapPageSize() {
+        ServiceBillQueryParam param = new ServiceBillQueryParam();
+        param.setPageIndex(0);
+        param.setPageSize(1000);
+
+        Page<ServiceBillDTO> result = queryService.findByParam(param);
+
+        assertEquals(pers.eastwind.billmanager.common.model.QueryParam.MAX_PAGE_SIZE, result.getSize());
+    }
+
+    @Test
     @DisplayName("测试批量删除服务单")
     void shouldDeleteServiceBills() {
         ServiceBillDTO bill1 = createTestServiceBill();
@@ -139,50 +161,27 @@ class ServiceBillActionServiceTest extends BaseServiceTest {
     }
 
     @Test
-    @DisplayName("测试批量处理服务单")
-    void shouldProcessServiceBills() {
-        ServiceBillDTO newBill = createTestServiceBill();
-        ServiceBillDTO createdBill = serviceBillActionService.create(newBill);
-        List<Integer> idsToProcess = List.of(createdBill.getId());
+    @DisplayName("测试服务单按创建-处理中-处理完成-完成顺序推进")
+    void shouldAdvanceThroughAllStates() {
+        ServiceBillDTO createdBill = serviceBillActionService.create(createTestServiceBill());
+        List<Integer> ids = List.of(createdBill.getId());
 
-        ActionsResult<Integer, Void> result = serviceBillActionService.process(idsToProcess);
+        assertEquals(1, serviceBillActionService.process(ids).getSuccessCount());
+        ServiceBillDTO processing = queryService.findFullById(createdBill.getId());
+        assertEquals(ServiceBillState.PROCESSING, processing.getState());
+        assertNull(processing.getProcessedDate());
 
-        assertNotNull(result);
-        ServiceBillDTO processedBill = queryService.findFullById(createdBill.getId());
-        assertEquals(ServiceBillState.PROCESSING, processedBill.getState());
-    }
+        Instant processedDate = Instant.now().minusSeconds(3600);
+        assertEquals(1, serviceBillActionService.processed(ids, processedDate).getSuccessCount());
+        ServiceBillDTO processed = queryService.findFullById(createdBill.getId());
+        assertEquals(ServiceBillState.PROCESSED, processed.getState());
+        assertEquals(processedDate, processed.getProcessedDate());
 
-    @Test
-    @DisplayName("测试标记服务单为已处理")
-    void shouldMarkServiceBillsAsProcessed() {
-        ServiceBillDTO newBill = createTestServiceBill();
-        ServiceBillDTO createdBill = serviceBillActionService.create(newBill);
-        List<Integer> idsToProcess = List.of(createdBill.getId());
-        serviceBillActionService.process(idsToProcess); // 先标记为处理中
-
-        Instant processedDate = Instant.now();
-
-        ActionsResult<Integer, Void> result = serviceBillActionService.processed(idsToProcess, processedDate);
-
-        assertNotNull(result);
-        ServiceBillDTO processedBill = queryService.findFullById(createdBill.getId());
-        assertEquals(ServiceBillState.PROCESSED, processedBill.getState());
-    }
-
-    @Test
-    @DisplayName("测试完成服务单")
-    void shouldFinishServiceBills() {
-        ServiceBillDTO newBill = createTestServiceBill();
-        ServiceBillDTO createdBill = serviceBillActionService.create(newBill);
-        List<Integer> idsToProcess = List.of(createdBill.getId());
-        serviceBillActionService.process(idsToProcess);
-        Instant cur = Instant.now();
-        serviceBillActionService.processed(idsToProcess, cur);
-
-        ActionsResult<Integer, Void> result = serviceBillActionService.finish(idsToProcess, cur);
-        assertNotNull(result);
-        ServiceBillDTO finishedBill = queryService.findFullById(createdBill.getId());
-        assertEquals(ServiceBillState.FINISHED, finishedBill.getState());
+        Instant finishedDate = Instant.now();
+        assertEquals(1, serviceBillActionService.finish(ids, finishedDate).getSuccessCount());
+        ServiceBillDTO finished = queryService.findFullById(createdBill.getId());
+        assertEquals(ServiceBillState.FINISHED, finished.getState());
+        assertEquals(finishedDate, finished.getFinishedDate());
     }
 
     @Test
@@ -223,12 +222,6 @@ class ServiceBillActionServiceTest extends BaseServiceTest {
         invalidBill2.setAttachments(new ArrayList<>());
 
         assertThrows(RuntimeException.class, () -> serviceBillActionService.create(invalidBill2));
-    }
-
-    @Test
-    @DisplayName("测试使用空参数查询")
-    void shouldNotFindWithEmptyParam() {
-        assertThrows(RuntimeException.class, () -> queryService.findByParam(null));
     }
 
     @Test
@@ -325,9 +318,17 @@ class ServiceBillActionServiceTest extends BaseServiceTest {
     }
 
     @Test
-    @DisplayName("测试处理空ID列表")
-    void shouldNotProcessWithEmptyIDs() {
-        assertThrows(RuntimeException.class, () -> serviceBillActionService.process(new ArrayList<>()));
+    @DisplayName("所有批量动作都拒绝空ID列表")
+    void shouldRejectEmptyIds() {
+        List<Integer> empty = new ArrayList<>();
+        assertThrows(RuntimeException.class, () -> serviceBillActionService.process(empty));
+        assertThrows(RuntimeException.class, () -> serviceBillActionService.processed(empty, Instant.now()));
+        assertThrows(RuntimeException.class, () -> serviceBillActionService.finish(empty, Instant.now()));
+        assertThrows(RuntimeException.class, () -> serviceBillActionService.cancelProcess(empty));
+        assertThrows(RuntimeException.class, () -> serviceBillActionService.cancelProcessed(empty));
+        assertThrows(RuntimeException.class, () -> serviceBillActionService.cancelFinish(empty));
+        assertThrows(RuntimeException.class, () -> serviceBillActionService.delete(empty));
+        assertThrows(RuntimeException.class, () -> serviceBillActionService.assign(empty, List.of()));
     }
 
     @Test
@@ -380,24 +381,6 @@ class ServiceBillActionServiceTest extends BaseServiceTest {
         assertEquals(1, result.getResults().size());
         assertFalse(result.getResults().getFirst().getSuccess());
         assertTrue(result.getResults().getFirst().getMessage().contains("非处理完成状态的单据不能完成"));
-    }
-
-    @Test
-    @DisplayName("测试删除空ID列表")
-    void shouldNotDeleteWithEmptyIDs() {
-        assertThrows(RuntimeException.class, () -> serviceBillActionService.delete(new ArrayList<>()));
-    }
-
-    @Test
-    @DisplayName("测试处理完成空ID列表")
-    void shouldNotProcessedWithEmptyIDs() {
-        assertThrows(RuntimeException.class, () -> serviceBillActionService.processed(new ArrayList<>(), Instant.now()));
-    }
-
-    @Test
-    @DisplayName("测试完成空ID列表")
-    void shouldNotFinishWithEmptyIDs() {
-        assertThrows(RuntimeException.class, () -> serviceBillActionService.finish(new ArrayList<>(), Instant.now()));
     }
 
     @Test

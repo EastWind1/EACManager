@@ -36,6 +36,17 @@ public class ServiceBillIOService {
         this.queryService = queryService;
     }
 
+    /**
+     * 导出的单元格不接受 null：List.of 遇到 null 会直接抛 NPE。
+     */
+    private static String text(Object value) {
+        return value == null ? "" : value.toString();
+    }
+
+    private static String amountText(BigDecimal value) {
+        return value == null ? "" : value.stripTrailingZeros().toPlainString();
+    }
+
     public ServiceBillDTO generateByFile(Resource resource) {
         AttachDTO attachment = attachService.upload(ServiceBillAttachService.ATTACH_NAMESPACE, List.of(resource)).getFirst();
         ServiceBillDTO bill = attachMapper.map(attachment);
@@ -82,14 +93,5 @@ public class ServiceBillIOService {
         Path excel = SafePath.of(tempPath).resolve("导出结果.xlsx").toPath();
         OfficeFileUtil.generateExcelFromList(rows, excel);
         return attachService.zipDirectory(tempPath);
-    }
-
-    /** 导出的单元格不接受 null：List.of 遇到 null 会直接抛 NPE。 */
-    private static String text(Object value) {
-        return value == null ? "" : value.toString();
-    }
-
-    private static String amountText(BigDecimal value) {
-        return value == null ? "" : value.stripTrailingZeros().toPlainString();
     }
 }

@@ -33,6 +33,17 @@ public class ReimburseIOService {
         this.queryService = queryService;
     }
 
+    /**
+     * 导出的单元格不接受 null：List.of 遇到 null 会直接抛 NPE。
+     */
+    private static String text(Object value) {
+        return value == null ? "" : value.toString();
+    }
+
+    private static String amountText(BigDecimal value) {
+        return value == null ? "" : value.stripTrailingZeros().toPlainString();
+    }
+
     public Path export(List<Integer> ids) {
         List<Reimburse> reimbursements = queryService.findEntityByIds(ids);
 
@@ -73,14 +84,5 @@ public class ReimburseIOService {
         ReimburseDTO dto = attachMapper.map(attachment);
         dto.setAttachments(List.of(attachment));
         return dto;
-    }
-
-    /** 导出的单元格不接受 null：List.of 遇到 null 会直接抛 NPE。 */
-    private static String text(Object value) {
-        return value == null ? "" : value.toString();
-    }
-
-    private static String amountText(BigDecimal value) {
-        return value == null ? "" : value.stripTrailingZeros().toPlainString();
     }
 }

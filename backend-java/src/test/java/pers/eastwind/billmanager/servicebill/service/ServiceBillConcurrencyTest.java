@@ -25,29 +25,11 @@ import pers.eastwind.billmanager.user.service.UserService;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.TreeSet;
-import java.util.concurrent.Callable;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
+import java.util.*;
+import java.util.concurrent.*;
 import java.util.function.Supplier;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 服务单关键动作的并发集成测试。
@@ -61,28 +43,32 @@ class ServiceBillConcurrencyTest {
 
     private static final String PROJECT_PREFIX = "并发测试";
     private static final int THREADS = 8;
-
+    private final Set<Integer> createdBillIds = ConcurrentHashMap.newKeySet();
     @Autowired
     private ServiceBillActionService actionService;
-
     @Autowired
     private ServiceBillQueryService queryService;
-
     @Autowired
     private UserService userService;
-
     @Autowired
     private AuthenticateService authenticateService;
-
     @Autowired
     private JdbcTemplate jdbcTemplate;
-
     @Autowired
     private CacheManager cacheManager;
-
-    private final Set<Integer> createdBillIds = ConcurrentHashMap.newKeySet();
-
     private AuthorityUser admin;
+
+    private static int sumSuccess(List<Outcome<ActionsResult<Integer, Void>>> outcomes) {
+        return outcomes.stream().mapToInt(outcome -> outcome.value().getSuccessCount()).sum();
+    }
+
+    private static void assertNoUnexpectedError(List<? extends Outcome<?>> outcomes) {
+        for (Outcome<?> outcome : outcomes) {
+            if (outcome.error() != null) {
+                fail("并发调用抛出了未预期的异常", outcome.error());
+            }
+        }
+    }
 
     @BeforeEach
     void setUp() {
@@ -389,18 +375,6 @@ class ServiceBillConcurrencyTest {
             Cache cache = cacheManager.getCache(name);
             if (cache != null) {
                 cache.invalidate();
-            }
-        }
-    }
-
-    private static int sumSuccess(List<Outcome<ActionsResult<Integer, Void>>> outcomes) {
-        return outcomes.stream().mapToInt(outcome -> outcome.value().getSuccessCount()).sum();
-    }
-
-    private static void assertNoUnexpectedError(List<? extends Outcome<?>> outcomes) {
-        for (Outcome<?> outcome : outcomes) {
-            if (outcome.error() != null) {
-                fail("并发调用抛出了未预期的异常", outcome.error());
             }
         }
     }

@@ -7,7 +7,7 @@ import java.nio.file.Path;
 
 /**
  * 安全路径
- * 
+ *
  * <p>每次拼接都会校验是否有路径穿越</p>
  */
 public final class SafePath {
@@ -21,6 +21,7 @@ public final class SafePath {
 
     /**
      * 以 root 为根创建 SafePath
+     *
      * @param root 根路径
      * @return
      */
@@ -32,6 +33,7 @@ public final class SafePath {
 
     /**
      * 以 root 为根创建 SafePath
+     *
      * @param root 根路径
      * @return
      */

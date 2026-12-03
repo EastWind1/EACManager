@@ -62,6 +62,7 @@ public class CompanyService {
         }
         return companyRepository.findById(id).orElse(null);
     }
+
     @CacheEvict(value = COMPANY_CACHE)
     @Transactional
     public CompanyDTO update(CompanyDTO company) {
@@ -75,6 +76,7 @@ public class CompanyService {
         entity.setDisabled(Boolean.TRUE.equals(existing.getDisabled()));
         return companyMapper.toDTO(companyRepository.save(entity));
     }
+
     @CacheEvict(value = COMPANY_CACHE)
     @Transactional
     public void disable(Integer id) {

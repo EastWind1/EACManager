@@ -6,10 +6,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import pers.eastwind.billmanager.common.BaseServiceTest;
 import pers.eastwind.billmanager.common.model.ActionsResult;
+import pers.eastwind.billmanager.reimburse.model.ReimburseDTO;
 import pers.eastwind.billmanager.reimburse.model.ReimburseDetailDTO;
 import pers.eastwind.billmanager.reimburse.model.ReimburseQueryParam;
 import pers.eastwind.billmanager.reimburse.model.ReimburseState;
-import pers.eastwind.billmanager.reimburse.model.ReimburseDTO;
 
 import java.math.BigDecimal;
 import java.nio.file.Path;
@@ -90,6 +90,41 @@ class ReimburseServiceTest extends BaseServiceTest {
     }
 
     @Test
+    @DisplayName("手填单号重复时拒绝创建")
+    void shouldRejectDuplicateNumber() {
+        ReimburseDTO first = createTestReimbursement();
+        first.setNumber("DUP-R-001");
+        actionService.create(first);
+
+        ReimburseDTO duplicate = createTestReimbursement();
+        duplicate.setNumber("DUP-R-001");
+        RuntimeException ex = assertThrows(RuntimeException.class, () -> actionService.create(duplicate));
+        assertTrue(ex.getMessage().contains("单据编号已存在"));
+    }
+
+    @Test
+    @DisplayName("单号参与导出目录拼接，必须拒绝路径字符")
+    void shouldRejectUnsafeNumber() {
+        for (String number : List.of("BAD/NUM", "BAD\\NUM", "..")) {
+            ReimburseDTO reimburse = createTestReimbursement();
+            reimburse.setNumber(number);
+            assertThrows(RuntimeException.class, () -> actionService.create(reimburse), number);
+        }
+    }
+
+    @Test
+    @DisplayName("分页大小超过上限时按上限裁剪")
+    void shouldCapPageSize() {
+        ReimburseQueryParam param = new ReimburseQueryParam();
+        param.setPageIndex(0);
+        param.setPageSize(1000);
+
+        Page<ReimburseDTO> result = queryService.findByParam(param);
+
+        assertEquals(pers.eastwind.billmanager.common.model.QueryParam.MAX_PAGE_SIZE, result.getSize());
+    }
+
+    @Test
     @DisplayName("测试批量删除报销单")
     void shouldDeleteReimbursements() {
         ReimburseDTO reimburse1 = createTestReimbursement();
@@ -159,7 +194,7 @@ class ReimburseServiceTest extends BaseServiceTest {
         ReimburseDTO invalidReimburse = new ReimburseDTO();
         invalidReimburse.setId(0); // 无效ID
         invalidReimburse.setSummary("无效ID的更新");
-        
+
         assertThrows(RuntimeException.class, () -> actionService.update(invalidReimburse));
     }
 
@@ -168,13 +203,13 @@ class ReimburseServiceTest extends BaseServiceTest {
     void shouldNotDeleteInvalidStateReimbursement() {
         ReimburseDTO newReimburse = createTestReimbursement();
         ReimburseDTO createdReimburse = actionService.create(newReimburse);
-        
+
         // 先提交，使其变为处理中状态
         List<Integer> idsToProcess = List.of(createdReimburse.getId());
         ActionsResult<Integer, Void> processResult = actionService.process(idsToProcess);
         assertEquals(1, processResult.getSuccessCount());
         assertEquals(0, processResult.getFailCount());
-        
+
         // 尝试删除非创建状态的记录
         ActionsResult<Integer, Void> deleteResult = actionService.delete(List.of(createdReimburse.getId()));
         assertEquals(0, deleteResult.getSuccessCount());
@@ -190,7 +225,7 @@ class ReimburseServiceTest extends BaseServiceTest {
         ReimburseDTO newReimburse = createTestReimbursement();
         ReimburseDTO createdReimburse = actionService.create(newReimburse);
         List<Integer> ids = List.of(createdReimburse.getId());
-        
+
         // 测试从创建直接到完成（跳过处理状态）
         ActionsResult<Integer, Void> finishResult1 = actionService.finish(ids);
         assertEquals(0, finishResult1.getSuccessCount());
@@ -221,21 +256,15 @@ class ReimburseServiceTest extends BaseServiceTest {
     }
 
     @Test
-    @DisplayName("测试删除空ID列表")
-    void shouldNotDeleteEmptyIDs() {
-        assertThrows(RuntimeException.class, () -> actionService.delete(new ArrayList<>()));
-    }
-
-    @Test
-    @DisplayName("测试处理空ID列表")
-    void shouldNotProcessEmptyIDs() {
-        assertThrows(RuntimeException.class, () -> actionService.process(new ArrayList<>()));
-    }
-
-    @Test
-    @DisplayName("测试完成空ID列表")
-    void shouldNotFinishEmptyIDs() {
-        assertThrows(RuntimeException.class, () -> actionService.finish(new ArrayList<>()));
+    @DisplayName("所有批量动作和导出都拒绝空ID列表")
+    void shouldRejectEmptyIds() {
+        List<Integer> empty = new ArrayList<>();
+        assertThrows(RuntimeException.class, () -> actionService.delete(empty));
+        assertThrows(RuntimeException.class, () -> actionService.process(empty));
+        assertThrows(RuntimeException.class, () -> actionService.finish(empty));
+        assertThrows(RuntimeException.class, () -> actionService.cancelProcess(empty));
+        assertThrows(RuntimeException.class, () -> actionService.cancelFinish(empty));
+        assertThrows(RuntimeException.class, () -> reimburseIOService.export(empty));
     }
 
     @Test
@@ -262,12 +291,6 @@ class ReimburseServiceTest extends BaseServiceTest {
         // 验证状态回退到新建
         ReimburseDTO cancelledReimburse = queryService.findFullById(createdReimburse.getId());
         assertEquals(ReimburseState.CREATED, cancelledReimburse.getState());
-    }
-
-    @Test
-    @DisplayName("测试取消处理状态时使用无效ID列表")
-    void shouldNotCancelProcessWithEmptyIDs() {
-        assertThrows(RuntimeException.class, () -> actionService.cancelProcess(new ArrayList<>()));
     }
 
     @Test
@@ -300,12 +323,6 @@ class ReimburseServiceTest extends BaseServiceTest {
     }
 
     @Test
-    @DisplayName("测试取消处理完成状态时使用无效ID列表")
-    void shouldNotCancelFinishWithEmptyIDs() {
-        assertThrows(RuntimeException.class, () -> actionService.cancelFinish(new ArrayList<>()));
-    }
-
-    @Test
     @DisplayName("测试取消处理完成状态时使用无效状态")
     void shouldNotCancelFinishWithInvalidState() {
         ReimburseDTO newReimburse = createTestReimbursement();
@@ -325,12 +342,6 @@ class ReimburseServiceTest extends BaseServiceTest {
         assertEquals(0, cancelFinishRes2.getSuccessCount());
         assertEquals(1, cancelFinishRes2.getFailCount());
         assertTrue(cancelFinishRes2.getResults().getFirst().getMessage().contains("非完成状态不能取消"));
-    }
-
-    @Test
-    @DisplayName("测试导出空ID列表")
-    void shouldNotExportEmptyIDs() {
-        assertThrows(RuntimeException.class, () -> reimburseIOService.export(new ArrayList<>()));
     }
 
     @Test

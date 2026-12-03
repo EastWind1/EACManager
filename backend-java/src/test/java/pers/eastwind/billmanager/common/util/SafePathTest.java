@@ -1,7 +1,6 @@
 package pers.eastwind.billmanager.common.util;
 
 import org.junit.jupiter.api.Test;
-
 import pers.eastwind.billmanager.attach.util.SafePath;
 import pers.eastwind.billmanager.common.exception.BizException;
 

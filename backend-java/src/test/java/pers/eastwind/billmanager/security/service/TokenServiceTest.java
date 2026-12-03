@@ -11,15 +11,9 @@ import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 
 class TokenServiceTest {
     private final Map<String, String> flagStore = new HashMap<>();
@@ -49,7 +43,7 @@ class TokenServiceTest {
         var jwt = service.verify(token);
 
         assertEquals("42", jwt.getSubject());
-        assertEquals(null, jwt.getClaim("roles").asList(String.class));
+        assertNull(jwt.getClaim("roles").asList(String.class));
     }
 
     @Test

@@ -28,6 +28,30 @@ public class CacheService {
         this.redisTemplate = redisTemplate;
     }
 
+    private static String entryKey(RedisCache cache, RedisCacheConfiguration config, Object key) {
+        String converted = convertKey(config, key);
+        return config.usePrefix() ? config.getKeyPrefixFor(cache.getName()) + converted : converted;
+    }
+
+    private static String convertKey(RedisCacheConfiguration config, Object key) {
+        if (key instanceof String stringKey) {
+            return stringKey;
+        }
+        ConversionService conversionService = config.getConversionService();
+        return conversionService == null ? key.toString() : conversionService.convert(key, String.class);
+    }
+
+    private static String flagKey(String name, String key) {
+        return name + "::" + key;
+    }
+
+    private static byte[] bytes(ByteBuffer buffer) {
+        ByteBuffer source = buffer.duplicate();
+        byte[] bytes = new byte[source.remaining()];
+        source.get(bytes);
+        return bytes;
+    }
+
     public <T> T get(String name, Object key, Class<T> type) {
         Cache cache = cacheManager.getCache(name);
         return cache == null ? null : cache.get(key, type);
@@ -80,29 +104,5 @@ public class CacheService {
 
     public void setFlag(String name, String key, Duration ttl) {
         redisTemplate.opsForValue().set(flagKey(name, key), "1", ttl);
-    }
-
-    private static String entryKey(RedisCache cache, RedisCacheConfiguration config, Object key) {
-        String converted = convertKey(config, key);
-        return config.usePrefix() ? config.getKeyPrefixFor(cache.getName()) + converted : converted;
-    }
-
-    private static String convertKey(RedisCacheConfiguration config, Object key) {
-        if (key instanceof String stringKey) {
-            return stringKey;
-        }
-        ConversionService conversionService = config.getConversionService();
-        return conversionService == null ? key.toString() : conversionService.convert(key, String.class);
-    }
-
-    private static String flagKey(String name, String key) {
-        return name + "::" + key;
-    }
-
-    private static byte[] bytes(ByteBuffer buffer) {
-        ByteBuffer source = buffer.duplicate();
-        byte[] bytes = new byte[source.remaining()];
-        source.get(bytes);
-        return bytes;
     }
 }

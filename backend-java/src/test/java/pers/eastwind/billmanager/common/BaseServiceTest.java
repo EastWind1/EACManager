@@ -7,7 +7,6 @@ import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 import pers.eastwind.billmanager.company.service.CompanyService;
 import pers.eastwind.billmanager.reimburse.service.ReimburseStatisticService;
