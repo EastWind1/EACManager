@@ -27,7 +27,8 @@ go build -ldflags="-s -w" -o target/backend-go cmd/main.go
 # 打包前端
 echo "[3/4] 打包前端..."
 cd "$FRONTEND_DIR"
-vp build
+vp i
+vpr build
 
 # 组装交付物
 echo "[4/4] 组装部署目录..."
