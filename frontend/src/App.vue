@@ -17,12 +17,12 @@
 
 <script lang="ts" setup>
 import { onUnmounted } from 'vue'
-import { useUIStore } from '@/common/store/UIStore'
-import LoadingBar from '@/common/component/LoadingBar.vue'
-import NotifySnackbar from '@/common/component/NotifySnackbar.vue'
-import ConfirmDialog from '@/common/component/ConfirmDialog.vue'
-import DatePickerDialog from '@/common/component/DatePickerDialog.vue'
-import BatchResultDialog from '@/common/component/BatchResultDialog.vue'
+import { useUIStore } from '@/store/UIStore'
+import LoadingBar from '@/component/LoadingBar.vue'
+import NotifySnackbar from '@/component/NotifySnackbar.vue'
+import ConfirmDialog from '@/component/ConfirmDialog.vue'
+import DatePickerDialog from '@/component/DatePickerDialog.vue'
+import BatchResultDialog from '@/component/BatchResultDialog.vue'
 
 const uiStore = useUIStore()
 

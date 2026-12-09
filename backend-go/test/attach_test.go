@@ -73,12 +73,10 @@ func (s *ServiceTest) TestTransientAttachmentOnlyVisibleToUploader() {
 	uploaded := s.upload("私有暂存附件.txt")
 
 	created, err := s.App.User.Create(s.Ctx, &user.DTO{
-		AuthorityUser: security.AuthorityUser{
-			Username: "attachOtherUser",
-			Password: "User123456",
-			Roles:    []security.RoleDTO{{Code: "USER"}},
-		},
-		Name: "其他用户",
+		Username: "attachOtherUser",
+		Password: "User123456",
+		Roles:    []security.RoleDTO{{Code: "USER"}},
+		Name:     "其他用户",
 	})
 	s.Require().NoError(err)
 	full, err := s.App.Security.Authenticate.LoadUserById(s.Ctx, created.ID)

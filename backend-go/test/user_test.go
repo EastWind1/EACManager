@@ -31,8 +31,8 @@ func (s *UserServiceTest) SetupTest() {
 	s.BaseSuite.SetupTest()
 	s.Ctx = s.adminContext(s.Ctx)
 	s.testUser = &user.DTO{
-		AuthorityUser: security.AuthorityUser{Username: "testUser", Password: "password123", Roles: []security.RoleDTO{{Code: "ADMIN"}}},
-		Name:          "测试用户",
+		Username: "testUser", Password: "password123", Roles: []security.RoleDTO{{Code: "ADMIN"}},
+		Name: "测试用户",
 	}
 }
 
@@ -40,20 +40,7 @@ func (s *UserServiceTest) SetupTest() {
 // 已有数据的库复用现成管理员
 // 写入都在测试事务内，用例结束随事务回滚。
 func (s *UserServiceTest) adminContext(ctx context.Context) context.Context {
-	required, err := s.srv.IsInitializationRequired(ctx)
-	s.NoError(err)
-	if required {
-		admin, err := s.srv.Initialize(ctx, &user.DTO{
-			AuthorityUser: security.AuthorityUser{Username: "testAdmin", Password: "Password123"},
-			Name:          "测试管理员",
-		})
-		s.NoError(err)
-		full, err := s.App.Security.Authenticate.LoadUserById(ctx, admin.ID)
-		s.NoError(err)
-		s.NotNil(full)
-		return security.SetUserToCtx(ctx, full)
-	}
-
+	s.BaseSuite.ensureAdmin()
 	admin, err := s.srv.FindEnabledUsersByRole(ctx, security.AdminRoleCode)
 	s.NoError(err)
 	s.NotEmpty(admin)
@@ -82,8 +69,8 @@ func (s *UserServiceTest) TestCreateDuplicateUsername() {
 	s.create()
 
 	duplicate := &user.DTO{
-		AuthorityUser: security.AuthorityUser{Username: "testUser", Password: "password123", Roles: []security.RoleDTO{{Code: "USER"}}},
-		Name:          "重复用户",
+		Username: "testUser", Password: "password123", Roles: []security.RoleDTO{{Code: "USER"}},
+		Name: "重复用户",
 	}
 	_, err := s.srv.Create(s.Ctx, duplicate)
 	s.Error(err)
@@ -150,8 +137,8 @@ func (s *UserServiceTest) TestCannotDisableSelf() {
 // TestGetAllLimitedToSelf 非管理员用户列表只返回自己，避免按接口枚举账户。
 func (s *UserServiceTest) TestGetAllLimitedToSelf() {
 	other := &user.DTO{
-		AuthorityUser: security.AuthorityUser{Username: "scopeUser", Password: "password123", Roles: []security.RoleDTO{{Code: "USER"}}},
-		Name:          "普通用户",
+		Username: "scopeUser", Password: "password123", Roles: []security.RoleDTO{{Code: "USER"}},
+		Name: "普通用户",
 	}
 	created, err := s.srv.Create(s.Ctx, other)
 	s.Require().NoError(err)
@@ -174,8 +161,8 @@ func (s *UserServiceTest) TestGetAllLimitedToSelf() {
 func (s *UserServiceTest) TestGetAllForAdmin() {
 	for i := range 3 {
 		newUser := &user.DTO{
-			AuthorityUser: security.AuthorityUser{Username: "user" + strconv.Itoa(i), Password: "password123", Roles: []security.RoleDTO{{Code: "ADMIN"}}},
-			Name:          "用户" + strconv.Itoa(i),
+			Username: "user" + strconv.Itoa(i), Password: "password123", Roles: []security.RoleDTO{{Code: "ADMIN"}},
+			Name: "用户" + strconv.Itoa(i),
 		}
 		_, err := s.srv.Create(s.Ctx, newUser)
 		s.NoError(err)

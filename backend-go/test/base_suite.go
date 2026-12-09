@@ -64,11 +64,9 @@ func (s *BaseSuite) ensureAdmin() {
 	var admin *user.DTO
 	if required {
 		admin, err = app.User.Initialize(ctx, &user.DTO{
-			AuthorityUser: security.AuthorityUser{
-				Username: "goTestAdmin",
-				Password: "GoTest12345",
-			},
-			Name: "Go测试管理员",
+			Username: "testAdmin",
+			Password: "Admin12345",
+			Name:     "Go测试管理员",
 		})
 		s.Require().NoError(err)
 	} else {

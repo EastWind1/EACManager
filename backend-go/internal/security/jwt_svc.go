@@ -39,12 +39,10 @@ func (s *JWTService) GenerateToken(subject string) (string, string, error) {
 	now := time.Now()
 	id := newTokenID()
 	claims := tokenClaims{
-		RegisteredClaims: jwt.RegisteredClaims{
-			ExpiresAt: jwt.NewNumericDate(now.Add(time.Duration(s.expire) * time.Second)),
-			IssuedAt:  jwt.NewNumericDate(now),
-			ID:        id,
-			Subject:   subject,
-		},
+		ExpiresAt: jwt.NewNumericDate(now.Add(time.Duration(s.expire) * time.Second)),
+		IssuedAt:  jwt.NewNumericDate(now),
+		ID:        id,
+		Subject:   subject,
 	}
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 	res, err := token.SignedString(s.secret)

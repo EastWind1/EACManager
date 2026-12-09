@@ -514,12 +514,10 @@ func (s *BillServiceTest) load(id uint) *bill.DTO {
 
 func (s *BillServiceTest) createUser(name string) *user.DTO {
 	created, err := s.App.User.Create(s.Ctx, &user.DTO{
-		AuthorityUser: security.AuthorityUser{
-			Username: name,
-			Password: "User123456",
-			Roles:    []security.RoleDTO{{Code: "USER"}},
-		},
-		Name: "普通用户",
+		Username: name,
+		Password: "User123456",
+		Roles:    []security.RoleDTO{{Code: "USER"}},
+		Name:     "普通用户",
 	})
 	s.Require().NoError(err)
 	return created
