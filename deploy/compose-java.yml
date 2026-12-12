@@ -44,7 +44,7 @@ services:
     volumes:
       - ./backend-java:/app/backend
     working_dir: /app/backend
-    command: ["java", "-jar", "billmanager-1.0.0.jar"]
+    command: ["java", "-XX:+UseCompactObjectHeaders", "-jar", "billmanager-1.0.0.jar"]
     healthcheck:
       test: ["CMD-SHELL", "nc -z 127.0.0.1 8080 || exit 1"]
       start_period: 5s

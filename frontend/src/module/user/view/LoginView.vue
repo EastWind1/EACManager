@@ -1,6 +1,6 @@
 <template>
   <v-main class="grid place-items-center">
-    <v-card class="w-full" elevation="4" max-width="420">
+    <v-card class="min-w-lg p-10">
       <v-card-title class="text-center">服务单管理系统</v-card-title>
       <v-form v-model="valid">
         <v-text-field
