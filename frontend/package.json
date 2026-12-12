@@ -33,7 +33,7 @@
     "npm-run-all2": "^9.1.0",
     "sass-embedded": "^1.109.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.3",
+    "typescript": "^7.0.2",
     "vite": "catalog:",
     "vite-plugin-vue-devtools": "^8.2.1",
     "vite-plugin-vuetify": "^2.1.3",
