@@ -43,6 +43,12 @@
         <RouterView />
       </div>
     </v-main>
+    <!-- 全局确认框 -->
+    <ConfirmDialog />
+    <!-- 全局日期选择框 -->
+    <DatePickerDialog />
+    <!-- 全局批量结果显示弹窗 -->
+    <BatchResultDialog />
   </v-responsive>
 </template>
 
@@ -68,6 +74,9 @@ import { Permission as CompanyPermission } from '@/module/company/model/Permissi
 import { Permission as ServiceBillPermission } from '@/module/service-bill/model/Permission'
 import { Permission as ReimbursePermission } from '@/module/reimburse/model/Permission'
 import { Permission as ConfigPermission } from '@/module/permission/model/PermissionCode'
+import ConfirmDialog from '@/component/ConfirmDialog.vue'
+import DatePickerDialog from '@/component/DatePickerDialog.vue'
+import BatchResultDialog from '@/component/BatchResultDialog.vue'
 
 // 当前路由
 const router = useRouter()

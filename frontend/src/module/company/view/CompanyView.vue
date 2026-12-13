@@ -25,7 +25,6 @@
         { value: 50, title: '50' },
         { value: 100, title: '100' },
       ]"
-      show-select
       @update:options="loadItems"
     >
       <template #[`item.actions`]="{ item }">
