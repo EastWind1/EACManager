@@ -20,7 +20,7 @@ const (
 	defaultConnMaxIdleTime = 10 * time.Minute
 )
 
-func NewDB(cfg *config.DatabaseConfig, logCfg *config.LogConfig) *gorm.DB {
+func New(cfg *config.DatabaseConfig, logCfg *config.LogConfig) *gorm.DB {
 	db, err := gorm.Open(postgres.New(postgres.Config{
 		DSN: cfg.GetDBStr(),
 	}), &gorm.Config{

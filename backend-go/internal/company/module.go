@@ -5,7 +5,7 @@ import (
 	"backend-go/pkg/core"
 )
 
-func Setup(base *core.App, sec *security.Module) *Service {
+func New(base *core.App, sec *security.Module) *Service {
 	sec.PermissionSync.Register(companyPermissions()...)
 	companyRepo := newCompanyRepository(base.DB)
 	companyService := newCompanyService(companyRepo)

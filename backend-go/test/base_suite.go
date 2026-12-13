@@ -41,13 +41,13 @@ func (s *BaseSuite) SetupSuite() {
 		if os.Getenv("JWT_SECRET") == "" {
 			_ = os.Setenv("JWT_SECRET", "test-only-jwt-key-4f6c1d2a9b8e7c3d5a1f0e9d8c7b6a5f")
 		}
-		cfg := config.NewConfig()
+		cfg := config.New()
 
 		// 附件统一落到临时目录，避免在各模块目录下留下 attachment/
 		if cfg.Attach != nil {
 			cfg.Attach.Path = filepath.Join(os.TempDir(), "eac-test-attachment")
 		}
-		app, err = server.NewApp(cfg)
+		app, err = server.New(cfg)
 	})
 	if err != nil {
 		s.Require().NoError(err, "初始化测试应用失败")

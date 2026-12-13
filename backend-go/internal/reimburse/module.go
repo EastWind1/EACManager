@@ -14,7 +14,7 @@ type Module struct {
 	Statistic *StatisticService
 }
 
-func Setup(base *core.App, attachMod *attach.Module, sec *security.Module) *Module {
+func New(base *core.App, attachMod *attach.Module, sec *security.Module) *Module {
 	sec.PermissionSync.Register(reimbursePermissions()...)
 	reimburseRepo := newReimburseRepository(base.DB)
 	reimburseMapper := newMapper(attachMod.Content)

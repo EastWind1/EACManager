@@ -31,7 +31,7 @@ type RedisCache struct {
 	client *redis.Client
 }
 
-func NewCache(cfg *config.Config) (Cache, error) {
+func New(cfg *config.Config) (Cache, error) {
 	timeout := time.Duration(cfg.Redis.Timeout) * time.Second
 	if timeout <= 0 {
 		timeout = 2 * time.Second

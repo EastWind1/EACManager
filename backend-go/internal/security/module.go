@@ -28,8 +28,8 @@ func (s *Module) HasAnyAuthority(permissions ...string) fiber.Handler {
 	return s.AuthMid.HasAnyAuthority(permissions...)
 }
 
-// Setup 组装安全模块，并把 token 解析中间件注册在所有业务路由之前。
-func Setup(base *core.App) *Module {
+// New 组装安全模块，并把 token 解析中间件注册在所有业务路由之前。
+func New(base *core.App) *Module {
 	authRepo := newAuthRepository(base.DB)
 	srv := newAuthorizeService(authRepo, base.Cache)
 	permissionSyncSrv := newPermissionSyncService(authRepo)

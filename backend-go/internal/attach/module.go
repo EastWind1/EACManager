@@ -15,7 +15,7 @@ type Module struct {
 	Content *ContentService
 }
 
-func Setup(base *core.App, sec *security.Module) *Module {
+func New(base *core.App, sec *security.Module) *Module {
 	sec.PermissionSync.Register(attachPermissions()...)
 	attachmentRepo := newRepository(base.DB)
 	attachmentService := newService(base.Config.Attach, attachmentRepo)

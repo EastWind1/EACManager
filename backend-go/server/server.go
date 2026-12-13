@@ -33,7 +33,7 @@ type App struct {
 }
 
 func Run() {
-	app, err := NewApp(config.NewConfig())
+	app, err := New(config.New())
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -42,15 +42,15 @@ func Run() {
 	}
 }
 
-func NewApp(cfg *config.Config) (*App, error) {
-	cacheStore, err := cache.NewCache(cfg)
+func New(cfg *config.Config) (*App, error) {
+	cacheStore, err := cache.New(cfg)
 	if err != nil {
 		return nil, err
 	}
 	base := &core.App{
 		Config: cfg,
 		Cache:  cacheStore,
-		DB:     database.NewDB(cfg.Db, cfg.Log),
+		DB:     database.New(cfg.Db, cfg.Log),
 		Server: fiber.New(fiber.Config{
 			ErrorHandler: middleware.ErrorHandler(),
 			BodyLimit:    int(cfg.Attach.MaxFileSize),
@@ -65,12 +65,12 @@ func NewApp(cfg *config.Config) (*App, error) {
 	}))
 	base.Server.Use(middleware.ResultWrap())
 
-	app.Security = security.Setup(base)
-	app.User = user.Setup(base, app.Security)
-	app.Company = company.Setup(base, app.Security)
-	app.Attach = attach.Setup(base, app.Security)
-	app.Reimburse = reimburse.Setup(base, app.Attach, app.Security)
-	app.Bill = bill.Setup(base, app.Company, app.Attach, app.User, app.Security)
+	app.Security = security.New(base)
+	app.User = user.New(base, app.Security)
+	app.Company = company.New(base, app.Security)
+	app.Attach = attach.New(base, app.Security)
+	app.Reimburse = reimburse.New(base, app.Attach, app.Security)
+	app.Bill = bill.New(base, app.Company, app.Attach, app.User, app.Security)
 
 	if err := app.Security.PermissionSync.Sync(); err != nil {
 		return nil, err

@@ -16,7 +16,7 @@ type Module struct {
 	Statistic *StatisticService
 }
 
-func Setup(base *core.App, companySrv *company.Service, attachMod *attach.Module, userSrv *user.Service,
+func New(base *core.App, companySrv *company.Service, attachMod *attach.Module, userSrv *user.Service,
 	sec *security.Module) *Module {
 	sec.PermissionSync.Register(billPermissions()...)
 	serviceBillRepo := newRepository(base.DB)

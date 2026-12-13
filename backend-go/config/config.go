@@ -85,8 +85,8 @@ type AttachConfig struct {
 	MaxFileSize int64 `mapstructure:"maxFileSize"`
 }
 
-// NewConfig 读取 config.yaml 与环境变量；文件缺失或解析失败时直接终止进程
-func NewConfig() *Config {
+// New 读取 config.yaml 与环境变量；文件缺失或解析失败时直接终止进程
+func New() *Config {
 	f, _ := embedFS.Open("config.yaml")
 	defer f.Close()
 	viper.SetConfigName("config")
