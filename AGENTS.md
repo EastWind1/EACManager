@@ -15,7 +15,7 @@ Java 与 Go 暴露同一套 `/api`，响应统一 `{message, data}`（成功与�
 `controller → service → repository → model`（MapStruct 映射），Go 每个域一个包，内含
 `handler.go` / `service.go` / `store.go` / `model.go`。
 
-部署：`deploy/build.sh` 打包 Java/Go/前端（Maven 解包 jar、交叉编译 Go、复制 Vite dist），
+部署：`script/build.sh` 打包 Java/Go/前端（Maven 解包 jar、交叉编译 Go、复制 Vite dist），
 compose 跑 postgres + backend + Caddy（静态文件、`/api` 反代、Let's Encrypt）。
 
 ## 认证与授权
@@ -208,7 +208,8 @@ frontend/src/
   statistic/  仅 view；统计数据接口归属各业务模块的 api
   permission/                                                                角色×动作权限配置页
 
-deploy/     compose*.yml、database/（init_schema、迁移）、frontend/（html、Caddyfile、cert）、build.sh
+deploy/     compose*.yml、database/（init_schema、迁移）、frontend/（html、Caddyfile、cert）
+script/     build.sh、deploy.sh、backup.sh、k6/（k6 接口压测脚本）
 ocr-server/ Go 后端用的独立 FastAPI OCR 服务（uv 管理，PDF 先取文本层再降级 OCR）
 ```
 

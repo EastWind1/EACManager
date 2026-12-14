@@ -25,7 +25,7 @@
 
 ## 构建
 
-- Java/Go/前端： `deploy/build.sh`
+- Java/Go/前端： `script/build.sh`
 
 ## 部署
 
@@ -97,11 +97,16 @@ CA_EMAIL # 用于 caddy 生成 CA 证书的邮箱
 
 1. 服务器配置为 SSH 登陆
 2. 至少配置 `DEPLOY_HOST` 为服务器地址，其他变量见脚本
-3. 执行 `deploy/deploy.sh` 脚本
+3. 执行 `script/deploy.sh` 脚本
 
 
 ## 运行
 
-1. `cd deploy`
-2. 执行目录下的 `build.sh` 脚本打包
-3. 执行 `docker-compose -f docker-compose up -d` 或 `docker-compose -f docker-compose-java.yml up -d`
+1. 执行 `script/build.sh` 脚本打包
+2. `cd deploy`
+3. 执行 `docker compose -f compose.yml up -d`（Go）或 `docker compose -f compose-java.yml up -d`（Java）
+
+## 压力测试
+
+`script/k6/` 下是基于 k6 的接口压测脚本，覆盖登录、服务单查询、统计与公司列表等接口，
+运行方式与环境变量见 `script/k6/README.md`。

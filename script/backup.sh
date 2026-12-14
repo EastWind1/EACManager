@@ -1,7 +1,9 @@
 #!/bin/bash
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd $SCRIPT_DIR
+ROOT_DIR="$(dirname "$SCRIPT_DIR")"
+DEPLOY_DIR="$ROOT_DIR/deploy"
+cd "$DEPLOY_DIR"
 
 export $(grep -v '^#' .env | tr -d '\r' | xargs)
 

@@ -69,4 +69,4 @@ jobs:
           DB_NAME: test
           DB_USERNAME: postgres
           DB_PASSWORD: admin
-        run: cd $GITHUB_WORKSPACE && bash ./deploy/build.sh
+        run: cd $GITHUB_WORKSPACE && bash ./script/build.sh
