@@ -1,6 +1,8 @@
 # 接口压力测试
 
-接口压测脚本，覆盖登录、服务单查询、统计与公司列表。
+- 本目录只包含后端压力测试
+- 使用 `k6` 框架
+- 覆盖登录、服务单查询、统计与公司列表。
 
 ## 覆盖接口
 
@@ -25,14 +27,14 @@
 
 ```bash
 # 单个脚本，使用脚本内默认负载
-k6 run script/k6/service-bill.js
+k6 run test/k6/service-bill.js
 
 # 指定目标地址与登录账号
-BASE_URL=https://eac.example.com USERNAME=admin PASSWORD=*** k6 run script/k6/service-bill.js
+BASE_URL=https://eac.example.com USERNAME=admin PASSWORD=*** k6 run test/k6/service-bill.js
 
 # 覆盖并发与时长
-k6 run --vus 50 --duration 2m script/k6/service-bill.js
+k6 run --vus 50 --duration 2m test/k6/service-bill.js
 
 # 同时压测服务单详情（需真实单据 id）
-SERVICE_BILL_ID=123 k6 run script/k6/service-bill.js
+SERVICE_BILL_ID=123 k6 run test/k6/service-bill.js
 ```

@@ -26,6 +26,8 @@ build/
 ### VS Code ###
 .vscode/
 
+/dist/
+
 .env
 attachment
 

@@ -41,7 +41,7 @@ jobs:
           PGUSER: postgres
           PGPASSWORD: admin
         run: |
-          cd $GITHUB_WORKSPACE/deploy/database
+          cd $GITHUB_WORKSPACE/database
           psql -f ./init_schema.sql
 
       - name: Set up JDK 25

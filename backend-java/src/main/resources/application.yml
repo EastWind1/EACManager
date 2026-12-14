@@ -44,5 +44,5 @@ config:
   jwt:
     # token 有效期，单位秒
     expire: ${JWT_EXPIRE:604800}
-    # 密钥必须由环境提供（至少 32 字节）
+    # 开发测试值；部署时由 compose 注入 JWT_SECRET（至少 32 字节）
     secret: ${JWT_SECRET:test-only-jwt-key-3f8a2c6e1b9d4f7a0c5e8b2d6f9a1c4e}

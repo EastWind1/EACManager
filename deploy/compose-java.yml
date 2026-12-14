@@ -3,16 +3,14 @@ services:
     image: postgres:19-alpine
     container_name: eac-postgres
     environment:
-      - POSTGRES_USER=${DB_USERNAME}
-      - POSTGRES_PASSWORD=${DB_PASSWORD}
-      - POSTGRES_DB=${DB_NAME}
-    env_file:
-      - .env
+      - POSTGRES_USER=${DB_USERNAME:-postgres}
+      - POSTGRES_PASSWORD=${DB_PASSWORD:?DB_PASSWORD 未设置}
+      - POSTGRES_DB=${DB_NAME:-test}
     volumes:
       - pgdata:/var/lib/postgresql
       - ./database:/docker-entrypoint-initdb.d
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_NAME}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres} -d ${DB_NAME:-test}"]
       start_period: 5s
   redis:
     image: redis:alpine
@@ -37,10 +35,15 @@ services:
     environment:
       - DB_HOST=postgres
       - DB_PORT=5432
+      - DB_NAME=${DB_NAME:-test}
+      - DB_USERNAME=${DB_USERNAME:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD:?DB_PASSWORD 未设置}
+      - JWT_SECRET=${JWT_SECRET:?JWT_SECRET 未设置}
+      - JWT_EXPIRE=${JWT_EXPIRE:-604800}
       - REDIS_HOST=redis
       - REDIS_PORT=6379
-    env_file:
-      - .env
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      - REDIS_DATABASE=${REDIS_DATABASE:-0}
     volumes:
       - ./backend-java:/app/backend
     working_dir: /app/backend
@@ -54,9 +57,9 @@ services:
     depends_on:
       backend:
         condition: service_healthy
-    env_file:
-      - .env
     environment:
+      - DOMAIN=${DOMAIN:?DOMAIN 未设置}
+      - CA_EMAIL=${CA_EMAIL:?CA_EMAIL 未设置}
       - BACKEND_URL=http://backend:8080
     ports:
       - "80:80"

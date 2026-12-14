@@ -8,15 +8,48 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(dirname "$SCRIPT_DIR")"
-DEPLOY_DIR="$ROOT_DIR/deploy"
-ENV_FILE="$DEPLOY_DIR/.env"
+BUNDLE_DIR="$ROOT_DIR/dist"
+ENV_FILE="$BUNDLE_DIR/.env"
 
-source $ENV_FILE
+if [[ ! -d "$BUNDLE_DIR" ]]; then
+    echo "未找到部署包 $BUNDLE_DIR，请先执行 scripts/build.sh" >&2
+    exit 1
+fi
 
-DEPLOY_HOST="${DEPLOY_HOST:-localhost}"
-DEPLOY_USER="${DEPLOY_USER:-root}"
-DEPLOY_PATH="${DEPLOY_PATH:-deploy}"
-DEPLOY_BACKEND="${DEPLOY_BACKEND:-go}"
+if [[ ! -f "$ENV_FILE" ]]; then
+    echo "未找到 $ENV_FILE，请先按 README 配置环境变量" >&2
+    exit 1
+fi
+
+
+# get_cfg KEY [DEFAULT]
+# 优先级：环境变量 > .env > 默认值
+get_cfg() {
+    local key="$1"
+    local default="${2:-}"
+    local val
+
+    if [[ -n "${!key:-}" ]]; then
+        val="${!key}"
+    else
+        val=$(grep -m1 "^${key}=" "$ENV_FILE" | cut -d= -f2- | tr -d '\r')
+        val="${val:-$default}"
+    fi
+
+    echo "$val"
+}
+
+
+DEPLOY_HOST=$(get_cfg DEPLOY_HOST localhost)
+
+if [[ -z "$DEPLOY_HOST" ]]; then
+    echo "未设置 DEPLOY_HOST" >&2
+    exit 1
+fi
+
+DEPLOY_USER=$(get_cfg DEPLOY_USER root)
+DEPLOY_PATH=$(get_cfg DEPLOY_PATH deploy)
+DEPLOY_BACKEND=$(get_cfg DEPLOY_BACKEND go)
 
 case "$DEPLOY_BACKEND" in
     go) COMPOSE_FILE=compose.yml ;;
@@ -34,11 +67,10 @@ echo "同步到 ${REMOTE}:${DEPLOY_PATH} ..."
 ssh "${SSH_OPTS[@]}" "$REMOTE" "mkdir -p '$DEPLOY_PATH'"
 
 rsync -az --delete --info=progress2 \
-    --exclude='.env' \
     --exclude='frontend/cert/' \
     --exclude='backend-go/attachment/' \
     --exclude='backend-java/attachment/' \
-    "$DEPLOY_DIR/" "${REMOTE}:${DEPLOY_PATH}/"
+    "$BUNDLE_DIR/" "${REMOTE}:${DEPLOY_PATH}/"
 
 echo "重启远程服务 ..."
 ssh "${SSH_OPTS[@]}" "$REMOTE" "bash -s" <<EOF

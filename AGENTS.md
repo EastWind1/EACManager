@@ -15,7 +15,8 @@ Java 与 Go 暴露同一套 `/api`，响应统一 `{message, data}`（成功与�
 `controller → service → repository → model`（MapStruct 映射），Go 每个域一个包，内含
 `handler.go` / `service.go` / `store.go` / `model.go`。
 
-部署：`script/build.sh` 打包 Java/Go/前端（Maven 解包 jar、交叉编译 Go、复制 Vite dist），
+部署：`scripts/build.sh` 打包 Java/Go/前端（Maven 解包 jar、交叉编译 Go、复制 Vite dist），
+与 `deploy/`（compose、Caddy）、`database/`、根目录 `.env` 一起组装到构建产物 `dist/deploy/`（不入库），
 compose 跑 postgres + backend + Caddy（静态文件、`/api` 反代、Let's Encrypt）。
 
 ## 认证与授权
@@ -68,9 +69,8 @@ compose 跑 postgres + backend + Caddy（静态文件、`/api` 反代、Let's En
 
 权限目录在启动时由各模块声明的清单 upsert 进 `sys_permission`（只增改，不删库中额外项）。
 
-`deploy/database/`: `init_schema.sql` 建库（含 `service_bill.number` / `reimbursement.number` 唯一索引）；
-`migrations/migrate_unique_number.sql` 为存量库补上这两个唯一约束（执行前需先清理重复单号）。
-历史上的拆表迁移已合并进 `init_schema.sql`，不再单独保留脚本。
+`database/`: `init_schema.sql` 建库（含 `service_bill.number` / `reimbursement.number` 唯一索引）；
+存量库需先清理重复单号，再按需补上这两个唯一约束。历史上的拆表迁移已合并进 `init_schema.sql`，不再单独保留脚本。
 
 ### 附件模型
 
@@ -121,17 +121,22 @@ Go 侧还会对拼接结果做 `EnsureWithin` 目录包含校验。
 
 ## 配置
 
-**Java**（`application.yml`，需要 `DB_*` 与 `JWT_SECRET`≥32 字符）：虚拟线程、`open-in-view: false`、
+**部署环境变量**：根目录 `.env` 只服务部署，`compose*.yml` 用 `${VAR}` 显式插值注入容器，
+不再用 `env_file` 把本机 `DEPLOY_*` 一并传进去；`scripts/build.sh` 只把它复制到 `dist/.env`。
+开发运行不读 `.env`，后端各自读下面的配置文件。
+
+**Java**（`application.yml`，开发默认 `DB_*` 指向本机）：虚拟线程、`open-in-view: false`、
 `hibernate.jdbc.batch_size: 30`、multipart 5MB、附件目录 `${user.dir}/attachment`。
-`JWT_SECRET` 没有默认值，缺失或过短时启动失败。`config.jwt.expire` 是 token 有效期，
-可用 `JWT_EXPIRE` 覆盖。Redis 走 `spring.data.redis.*`，可用 `REDIS_HOST` / `REDIS_PORT` /
+`config.jwt.expire` 是 token 有效期，可用 `JWT_EXPIRE` 覆盖；`JWT_SECRET` 在配置文件里是开发测试值，
+部署时由 compose 强制要求注入。Redis 走 `spring.data.redis.*`，可用 `REDIS_HOST` / `REDIS_PORT` /
 `REDIS_PASSWORD` / `REDIS_DATABASE` 覆盖；缓存默认 TTL 由 `spring.cache.redis.time-to-live` 控制。
 
 **Go**（`config/config.yaml`，Viper 依次找 `./config`、`.`、`../config`、`..`、`../../config`）：
 `server.port`、`server.allowedOrigins`（空表示不启用 CORS）、`log.level`、`db.*`（含连接池上限）、
 `cache.expire`（缓存 TTL，默认 300 秒，与 Java 对齐）、`redis.*`（默认 `localhost:6379`，必须可用）、
 `jwt.expire`（token 有效期）、`attachment.*`、`ocr.url`。
-`jwt.secret` 不写默认值，必须通过 `JWT_SECRET` 环境变量注入，缺失或不足 32 字节时启动失败。
+`jwt.secret` 在 `config.yaml` 里是开发测试值，部署时由 compose 强制要求注入 `JWT_SECRET`
+（缺失或不足 32 字节时启动失败）。
 
 **OCR**：Java 本地跑 RapidOCR；Go 无原生中文 OCR，调 `ocr.url`（完整端点，默认
 `http://localhost:9003/ocr`）的独立 FastAPI 服务 `ocr-server/`。
@@ -208,8 +213,11 @@ frontend/src/
   statistic/  仅 view；统计数据接口归属各业务模块的 api
   permission/                                                                角色×动作权限配置页
 
-deploy/     compose*.yml、database/（init_schema、迁移）、frontend/（html、Caddyfile、cert）
-script/     build.sh、deploy.sh、backup.sh、k6/（k6 接口压测脚本）
+deploy/     版本化的部署描述（compose*.yml、caddy/Caddyfile），构建时复制到部署包
+database/   两端共享的 schema 与迁移（init_schema.sql）
+scripts/    build.sh、deploy.sh、backup.sh
+test/k6/    k6 接口压测脚本
+dist/       构建产物，不入库（deploy/ 为可直接发布的部署包）
 ocr-server/ Go 后端用的独立 FastAPI OCR 服务（uv 管理，PDF 先取文本层再降级 OCR）
 ```
 
