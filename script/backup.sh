@@ -2,27 +2,31 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT_DIR="$(dirname "$SCRIPT_DIR")"
-ENV_FILE="$ROOT_DIR/.env"
-BUNDLE_DIR="$ROOT_DIR/dist"
-
-if [[ ! -d "$BUNDLE_DIR" ]]; then
-    echo "未找到部署包 $BUNDLE_DIR，请先执行 scripts/build.sh" >&2
-    exit 1
-fi
+ENV_FILE="$SCRIPT_DIR/.env"
 
 if [[ ! -f "$ENV_FILE" ]]; then
     echo "未找到 $ENV_FILE，请先按 README 配置环境变量" >&2
     exit 1
 fi
 
-set -a
-# shellcheck disable=SC1090
-. "$ENV_FILE"
-set +a
+# get_cfg KEY [DEFAULT]
+# 优先级：环境变量 > .env > 默认值
+get_cfg() {
+    local key="$1"
+    local default="${2:-}"
+    local val
+
+    if [[ -n "${!key:-}" ]]; then
+        val="${!key}"
+    else
+        val=$(grep -m1 "^${key}=" "$ENV_FILE" | cut -d= -f2- | tr -d '\r')
+        val="${val:-$default}"
+    fi
+
+    echo "$val"
+}
 
 TS=$(date +"%Y%m%d_%H%M%S")
 
-cd "$BUNDLE_DIR/backend-go"
-tar -zcvf "./attachment_${TS}.tar.gz" ./attachment
-docker exec eac-postgres pg_dump -U "${DB_USERNAME}" -d "${DB_NAME}" >"./pg_dump_${TS}.sql"
+tar -zcvf "./attachment_${TS}.tar.gz" $SCRIPT_DIR/backend-go/attachment
+docker exec eac-postgres pg_dump -U "$(get_cfg DB_USERNAME)" -d "$( get_cfg DB_NAME)" >"./pg_dump_${TS}.sql"
