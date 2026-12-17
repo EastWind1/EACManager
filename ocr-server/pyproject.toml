@@ -8,14 +8,14 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = [
-    "fastapi>=0.165.2",
+    "fastapi>=0.168.1",
     "filetype>=1.2.0",
     "onnxruntime>=1.32.0",
     "pdfplumber>=0.11.11",
-    "python-multipart>=0.0.34",
-    "rapidocr>=3.10.0",
+    "python-multipart>=0.0.35",
+    "rapidocr>=3.10.1",
     "requests>=2.34.2",
-    "uvicorn[standard]>=0.55.0",
+    "uvicorn[standard]>=0.58.0",
 ]
 
 [project.scripts]
