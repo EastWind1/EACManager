@@ -7,7 +7,7 @@
         <!-- 左侧导航抽屉 -->
         <v-app-bar-nav-icon @click.stop="drawer = !drawer"></v-app-bar-nav-icon>
         <!-- 标题 -->
-        <img alt="" height="25" src="/favicon.ico" width="50" />
+        <img alt="" height="25" src="/favicon.ico" width="50" class="dark:invert-100" />
         <h2>服务单管理</h2>
       </template>
       <!-- 暗色模式切换 -->

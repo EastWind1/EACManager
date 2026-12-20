@@ -6,6 +6,8 @@
 @layer vuetify-overrides;
 @layer vuetify-utilities;
 
+@layer tailwind-components;
+
 @layer tailwind-utilities;
 
 @layer vuetify-final;

@@ -14,7 +14,7 @@
         </v-stepper-header>
       </v-stepper>
 
-      <v-card>
+      <v-card class="mt-1">
         <template #text>
           <v-row>
             <!-- 左侧：单号和状态信息 -->
@@ -164,8 +164,7 @@
           </v-row>
         </template>
       </v-card>
-
-      <v-card>
+      <v-card class="mt-1">
         <template #title>
           <v-icon :icon="mdiFileDocument" size="small"></v-icon>
           基本信息
@@ -177,8 +176,9 @@
                 v-if="serviceBill.state === ServiceBillState.CREATED.value"
                 cols="12"
                 md="4"
+                lg="3"
                 sm="6"
-                xl="3"
+                xl="2"
               >
                 <v-text-field
                   v-model="serviceBill.number"
@@ -186,14 +186,14 @@
                   placeholder="可生成自动"
                 ></v-text-field>
               </v-col>
-              <v-col cols="12" md="4" sm="6" xl="3">
+              <v-col cols="12" md="4" sm="6" lg="3" xl="2">
                 <v-select
                   v-model="serviceBill.type"
                   :items="billTypeOption"
                   label="单据类型"
                 ></v-select>
               </v-col>
-              <v-col cols="12" md="4" sm="6" xl="3">
+              <v-col cols="12" md="4" sm="6" lg="3" xl="2">
                 <v-select
                   v-model="serviceBill.productCompany"
                   :items="companyData.data"
@@ -205,7 +205,7 @@
                 ></v-select>
               </v-col>
               <!-- 负责人 -->
-              <v-col cols="12" md="4" sm="6" xl="3">
+              <v-col cols="12" md="4" sm="6" lg="3" xl="2">
                 <v-select
                   v-model="serviceBill.assignees"
                   :disabled="!isEditState || !canAssign || !assignable"
@@ -221,7 +221,7 @@
                 ></v-select>
               </v-col>
               <!-- 项目名称 -->
-              <v-col cols="12" md="4" sm="6" xl="3">
+              <v-col cols="12" md="4" sm="6" lg="3" xl="2">
                 <v-text-field
                   v-model="serviceBill.projectName"
                   :rules="[requiredRule]"
@@ -229,7 +229,7 @@
                 ></v-text-field>
               </v-col>
               <!-- 项目地址 -->
-              <v-col cols="12" md="4" sm="6" xl="3">
+              <v-col cols="12" md="4" sm="6" lg="3" xl="2">
                 <v-text-field
                   v-model="serviceBill.projectAddress"
                   :rules="[requiredRule]"
@@ -242,14 +242,14 @@
                 </v-text-field>
               </v-col>
               <!-- 项目联系人 -->
-              <v-col cols="12" md="4" sm="6" xl="3">
+              <v-col cols="12" md="4" sm="6" lg="3" xl="2">
                 <v-text-field
                   v-model="serviceBill.projectContact"
                   label="项目联系人"
                 ></v-text-field>
               </v-col>
               <!-- 项目联系人电话 -->
-              <v-col cols="12" md="4" sm="6" xl="3">
+              <v-col cols="12" md="4" sm="6" lg="3" xl="2">
                 <v-text-field v-model="serviceBill.projectContactPhone" label="项目联系人电话">
                   <template v-if="mobile" #append>
                     <v-icon :icon="mdiPhone" @click="callPhone(serviceBill.projectContactPhone)">
@@ -262,7 +262,7 @@
         </template>
       </v-card>
       <!-- 现场信息 -->
-      <v-card>
+      <v-card class="mt-1">
         <template #title>
           <v-icon :icon="mdiMapMarker" size="small"></v-icon>
           现场信息
@@ -271,11 +271,11 @@
           <v-container>
             <v-row>
               <!-- 现场联系人 -->
-              <v-col cols="12" md="4" sm="6" xl="3">
+              <v-col cols="12" md="4" sm="6" lg="3" xl="2">
                 <v-text-field v-model="serviceBill.onSiteContact" label="现场联系人"></v-text-field>
               </v-col>
               <!-- 现场联系人电话 -->
-              <v-col cols="12" md="4" sm="6" xl="3">
+              <v-col cols="12" md="4" sm="6" lg="3" xl="2">
                 <v-text-field v-model="serviceBill.onSitePhone" label="现场联系人电话">
                   <template v-if="mobile" #append>
                     <v-icon :icon="mdiPhone" @click="callPhone(serviceBill.onSitePhone)"></v-icon>
@@ -283,7 +283,7 @@
                 </v-text-field>
               </v-col>
               <!-- 电梯信息 -->
-              <v-col cols="12" md="4" sm="6" xl="3">
+              <v-col cols="12" md="4" sm="6" lg="3" xl="2">
                 <v-text-field
                   v-model="serviceBill.elevatorInfo"
                   label="电梯信息"
@@ -295,7 +295,7 @@
         </template>
       </v-card>
       <!-- 明细 -->
-      <v-card>
+      <v-card class="mt-1">
         <template #title>
           <v-tabs v-model="tab">
             <v-tab value="detail">
@@ -329,7 +329,7 @@
         </template>
       </v-card>
       <!-- 其他字段 -->
-      <v-card>
+      <v-card class="mt-1">
         <template #title>
           <v-icon :icon="mdiInformation" size="small"></v-icon>
           其它信息
@@ -341,7 +341,7 @@
                 <v-textarea v-model="serviceBill.remark" label="备注"></v-textarea>
               </v-col>
               <!-- 创建时间 -->
-              <v-col cols="12" md="4" sm="6" xl="3">
+              <v-col cols="12" md="4" sm="6" lg="3" xl="2">
                 <div v-if="serviceBill.state !== ServiceBillState.CREATED.value">
                   创建时间
                   {{
@@ -360,12 +360,12 @@
                 ></v-date-input>
               </v-col>
               <!-- 处理完成时间 -->
-              <v-col v-if="serviceBill.processedDate" cols="12" md="4" sm="6" xl="3">
+              <v-col v-if="serviceBill.processedDate" cols="12" md="4" sm="6" lg="3" xl="2">
                 <div>
                   处理完成时间 {{ dateUtil.format(serviceBill.processedDate, 'keyboardDate') }}
                 </div>
               </v-col>
-              <v-col v-if="serviceBill.finishedDate" cols="12" md="4" sm="6" xl="3">
+              <v-col v-if="serviceBill.finishedDate" cols="12" md="4" sm="6" lg="3" xl="2">
                 <div>
                   回款完成时间 {{ dateUtil.format(serviceBill.finishedDate, 'keyboardDate') }}
                 </div>

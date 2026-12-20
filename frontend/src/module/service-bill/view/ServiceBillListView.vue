@@ -68,8 +68,8 @@
         </template>
       </v-expansion-panel>
     </v-expansion-panels>
-    <v-card>
-      <template #text>
+    <v-card class="mt-1">
+      <template #title>
         <v-row class="justify-between">
           <v-col cols="3" md="2" v-if="selectedIds.length > 0">
             已选中 {{ selectedIds.length }} 项
@@ -206,8 +206,6 @@
           </v-col>
         </v-row>
       </template>
-    </v-card>
-    <v-card>
       <template #text>
         <v-data-table-server
           v-model="selectedIds"

@@ -11,7 +11,7 @@ export const ReimburseState = {
   CREATED: {
     value: 'CREATED',
     title: '新建',
-    color: 'blue',
+    color: 'info',
   },
   /**
    * 进行中
@@ -19,7 +19,7 @@ export const ReimburseState = {
   PROCESSING: {
     value: 'PROCESSING',
     title: '进行中',
-    color: 'orange',
+    color: 'warning',
   },
   /**
    * 完成
@@ -27,7 +27,7 @@ export const ReimburseState = {
   FINISHED: {
     value: 'FINISHED',
     title: '完成',
-    color: 'green',
+    color: 'success',
   },
 } as const
 // 服务单状态枚举

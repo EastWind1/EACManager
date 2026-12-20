@@ -19,10 +19,44 @@
   --color-surface: rgb(var(--v-theme-surface));
   --color-surface-variant: rgb(var(--v-theme-surface-variant));
   --color-primary: rgb(var(--v-theme-primary));
+  --color-secondary: rgb(var(--v-theme-secondary));
   --color-success: rgb(var(--v-theme-success));
   --color-warning: rgb(var(--v-theme-warning));
   --color-error: rgb(var(--v-theme-error));
   --color-info: rgb(var(--v-theme-info));
+}
+
+/*
+  Vuetify 内置 utilities 已禁用，补齐主题背景类的前景色，保证填充背景上的文字对比度。
+*/
+@layer tailwind-components {
+  .bg-background {
+    color: rgb(var(--v-theme-on-background));
+  }
+  .bg-surface {
+    color: rgb(var(--v-theme-on-surface));
+  }
+  .bg-surface-variant {
+    color: rgb(var(--v-theme-on-surface-variant));
+  }
+  .bg-primary {
+    color: rgb(var(--v-theme-on-primary));
+  }
+  .bg-secondary {
+    color: rgb(var(--v-theme-on-secondary));
+  }
+  .bg-success {
+    color: rgb(var(--v-theme-on-success));
+  }
+  .bg-warning {
+    color: rgb(var(--v-theme-on-warning));
+  }
+  .bg-error {
+    color: rgb(var(--v-theme-on-error));
+  }
+  .bg-info {
+    color: rgb(var(--v-theme-on-info));
+  }
 }
 
 /*
@@ -65,9 +99,5 @@
 
 @source inline('elevation-{0,1,2,3,4,5}');
 
-@source inline('bg-primary');
-@source inline('text-primary');
-@source inline('bg-success');
-@source inline('text-success');
-@source inline('bg-error');
-@source inline('text-error');
+@source inline('bg-{background,surface,surface-variant,primary,secondary,success,warning,error,info}');
+@source inline('text-{primary,secondary,success,warning,error,info}');

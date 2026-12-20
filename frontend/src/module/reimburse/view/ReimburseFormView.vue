@@ -13,7 +13,7 @@
         </v-stepper-header>
       </v-stepper>
       <!-- 单据头部 -->
-      <v-card>
+      <v-card class="mt-1">
         <template #text>
           <v-row>
             <!-- 左侧：单号和状态信息 -->
@@ -131,7 +131,7 @@
           </v-row>
         </template>
       </v-card>
-      <v-card>
+      <v-card class="mt-1">
         <template #title>
           <v-icon :icon="mdiFileDocument" size="small"></v-icon>
           基本信息
@@ -144,7 +144,8 @@
                 cols="12"
                 md="4"
                 sm="6"
-                xl="3"
+                lg="3"
+                xl="2"
               >
                 <v-text-field
                   v-model="reimbursement.number"
@@ -165,7 +166,7 @@
                 <v-textarea v-model="reimbursement.remark" label="备注"></v-textarea>
               </v-col>
               <!-- 报销日期 -->
-              <v-col cols="12" md="4" sm="6" xl="3">
+              <v-col cols="12" md="4" sm="6" lg="3" xl="2">
                 <div v-if="reimbursement.state !== ReimburseState.CREATED.value">
                   报销日期
                   {{
@@ -187,7 +188,7 @@
           </v-container>
         </template>
       </v-card>
-      <v-card>
+      <v-card class="mt-1">
         <template #title>
           <v-tabs v-model="tab">
             <v-tab value="detail">
