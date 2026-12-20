@@ -8,9 +8,10 @@ import pers.eastwind.billmanager.servicebill.model.ServiceBillState;
 import pers.eastwind.billmanager.servicebill.model.ServiceBillStateCount;
 import pers.eastwind.billmanager.servicebill.repository.ServiceBillStatisticRepository;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.YearMonth;
-import java.time.temporal.ChronoUnit;
+import java.time.ZoneId;
 import java.util.*;
 
 @Service
@@ -38,16 +39,30 @@ public class ServiceBillStatisticService {
     @Cacheable(value = AMOUNT_STAT_CACHE, key = "'sumReceiveAmountByMonth_' + @serviceBillQueryService.getScopeUserId()")
     public List<MonthSumAmount> sumReceiveAmountByMonth() {
 
-        Instant preYear = Instant.now().minus(365, ChronoUnit.DAYS);
+        YearMonth now = YearMonth.now();
+        ZoneId zone = ZoneId.systemDefault();
+        Instant start = now.minusMonths(11).atDay(1).atStartOfDay(zone).toInstant();
+        Instant end = now.plusMonths(1).atDay(1).atStartOfDay(zone).toInstant();
         List<MonthAmountRow> results = serviceBillStatisticRepository.sumAmountByStateGroupByMonth(
                 List.of(ServiceBillState.PROCESSED, ServiceBillState.FINISHED),
-                preYear, Instant.now(), queryService.getScopeUserId());
-        List<MonthSumAmount> rows = new ArrayList<>();
+                start, end, queryService.getScopeUserId());
+
+        Map<YearMonth, BigDecimal> map = new HashMap<>();
+        for (int i = 0; i < 12; i++) {
+            map.put(now.minusMonths(i), BigDecimal.ZERO);
+        }
 
         for (MonthAmountRow result : results) {
-            rows.add(new MonthSumAmount(YearMonth.of(result.year(), result.month()).toString(), result.amount()));
+            YearMonth cur = YearMonth.of(result.year(), result.month());
+            if (map.containsKey(cur)) {
+                map.put(cur, result.amount());
+            }
         }
-        rows.sort(Comparator.comparing(MonthSumAmount::month));
-        return rows;
+        List<MonthSumAmount> res = new ArrayList<>(12);
+        for (var entry : map.entrySet()) {
+            res.add(new MonthSumAmount(entry.getKey().toString(), entry.getValue()));
+        }
+        res.sort(Comparator.comparing(MonthSumAmount::month));
+        return res;
     }
 }

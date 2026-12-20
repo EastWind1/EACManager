@@ -8,9 +8,10 @@ import pers.eastwind.billmanager.reimburse.model.ReimburseState;
 import pers.eastwind.billmanager.reimburse.model.ReimburseStateCount;
 import pers.eastwind.billmanager.reimburse.repository.ReimburseStatisticRepository;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.YearMonth;
-import java.time.temporal.ChronoUnit;
+import java.time.ZoneId;
 import java.util.*;
 
 @Service
@@ -32,16 +33,30 @@ public class ReimburseStatisticService {
     }
 
     /**
-     * 仅统计近一年，按报销日期的月份聚合金额。
+     * 统计最近 12 个自然月的报销金额，缺失月份补 0。
      */
     @Cacheable(value = AMOUNT_STAT_CACHE)
     public List<MonthSumAmount> sumAmountByMonth() {
-        Instant preYear = Instant.now().minus(365, ChronoUnit.DAYS);
-        List<MonthAmountRow> results = reimburseStatisticRepository.sumAmountGroupByMonth(preYear, Instant.now());
-        List<MonthSumAmount> rows = new ArrayList<>();
+        YearMonth now = YearMonth.now();
+        ZoneId zone = ZoneId.systemDefault();
+        Instant start = now.minusMonths(11).atDay(1).atStartOfDay(zone).toInstant();
+        Instant end = now.plusMonths(1).atDay(1).atStartOfDay(zone).toInstant();
+        List<MonthAmountRow> results = reimburseStatisticRepository.sumAmountGroupByMonth(start, end);
+
+        Map<YearMonth, BigDecimal> map = new HashMap<>();
+        for (int i = 0; i < 12; i++) {
+            map.put(now.minusMonths(i), BigDecimal.ZERO);
+        }
 
         for (MonthAmountRow result : results) {
-            rows.add(new MonthSumAmount(YearMonth.of(result.year(), result.month()).toString(), result.amount()));
+            YearMonth cur = YearMonth.of(result.year(), result.month());
+            if (map.containsKey(cur)) {
+                map.put(cur, result.amount());
+            }
+        }
+        List<MonthSumAmount> rows = new ArrayList<>(12);
+        for (var entry : map.entrySet()) {
+            rows.add(new MonthSumAmount(entry.getKey().toString(), entry.getValue()));
         }
         rows.sort(Comparator.comparing(MonthSumAmount::month));
         return rows;

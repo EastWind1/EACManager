@@ -119,6 +119,7 @@ class ReimburseStatisticServiceTest extends BaseServiceTest {
 
         // 统计结果不为空，且重复调用不报错
         assertNotNull(after);
+        assertEquals(12, after.size());
         List<MonthSumAmount> cached = reimburseStatisticService.sumAmountByMonth();
         assertEquals(after.size(), cached.size());
     }

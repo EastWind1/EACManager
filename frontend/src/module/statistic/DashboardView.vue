@@ -68,7 +68,15 @@
               color="primary"
               line-width="2"
               smooth
-            ></v-sparkline>
+              :padding="16"
+              label-size="10"
+              interactive
+              tooltip
+            >
+              <template #tooltip="{ index, value }">
+                {{ amountGroupByMonth[index]?.month }}：{{ value.toLocaleString() }}
+              </template>
+            </v-sparkline>
           </template>
         </v-card>
       </v-col>
@@ -144,7 +152,15 @@
               color="primary"
               line-width="2"
               smooth
-            ></v-sparkline>
+              :padding="16"
+              label-size="10"
+              interactive
+              tooltip
+            >
+              <template #tooltip="{ index, value }">
+                {{ reimburseAmountGroupByMonth[index]?.month }}：{{ value.toLocaleString() }}
+              </template>
+            </v-sparkline>
           </template>
         </v-card>
       </v-col>
@@ -182,16 +198,15 @@ const countByState = ref<{ [key in ServiceBillStateValue]?: number }>({
 })
 // 服务单金额统计
 const amountGroupByMonth = ref<{ month: string; amount: number }[]>([])
+// 图表底部使用短月份，避免 12 个 YYYY-MM 标签挤在一起
+function toMonthLabel(month: string) {
+  const monthPart = month.split('-')[1]
+  return monthPart ? `${Number(monthPart)}月` : month
+}
 // 服务单图表标签
-const amountLabel = computed(() => {
-  const values = amountGroupByMonth.value
-  return values ? values.map((item) => item.month) : []
-})
+const amountLabel = computed(() => amountGroupByMonth.value.map((item) => toMonthLabel(item.month)))
 // 服务单图表值
-const amountValue = computed(() => {
-  const values = amountGroupByMonth.value
-  return values ? values.map((item) => item.amount) : []
-})
+const amountValue = computed(() => amountGroupByMonth.value.map((item) => item.amount))
 
 // 报销单数量
 const reimburseCountByState = ref<{ [key in ReimburseStateValue]?: number }>({
@@ -202,15 +217,11 @@ const reimburseCountByState = ref<{ [key in ReimburseStateValue]?: number }>({
 // 报销单金额统计
 const reimburseAmountGroupByMonth = ref<{ month: string; amount: number }[]>([])
 // 报销单图表标签
-const reimburseAmountLabel = computed(() => {
-  const values = reimburseAmountGroupByMonth.value
-  return values ? values.map((item) => item.month) : []
-})
+const reimburseAmountLabel = computed(() =>
+  reimburseAmountGroupByMonth.value.map((item) => toMonthLabel(item.month)),
+)
 // 报销单图表值
-const reimburseAmountValue = computed(() => {
-  const values = reimburseAmountGroupByMonth.value
-  return values ? values.map((item) => item.amount) : []
-})
+const reimburseAmountValue = computed(() => reimburseAmountGroupByMonth.value.map((item) => item.amount))
 
 // 服务单统计数量点击跳转
 async function billStateClick(state: ServiceBillStateValue) {

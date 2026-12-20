@@ -22,14 +22,15 @@ public interface ReimburseStatisticRepository extends Repository<Reimburse, Inte
     List<ReimburseStateCount> countByState();
 
     /**
-     * 按报销日期的年月分组，统计近一年报销金额总和。
+     * 按报销日期的年月分组，统计时间范围内报销金额总和。
      */
     @Query("""
             select new pers.eastwind.billmanager.common.model.MonthAmountRow(
                 year(r.reimburseDate), month(r.reimburseDate), sum(r.totalAmount))
             from Reimburse r
             where r.reimburseDate is not null
-              and r.reimburseDate between :start and :end
+              and r.reimburseDate >= :start
+              and r.reimburseDate < :end
             group by year(r.reimburseDate), month(r.reimburseDate)
             """)
     List<MonthAmountRow> sumAmountGroupByMonth(Instant start, Instant end);

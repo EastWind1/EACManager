@@ -36,7 +36,8 @@ public interface ServiceBillStatisticRepository extends Repository<ServiceBill, 
             from ServiceBill s
             where s.state in :states
               and s.processedDate is not null
-              and s.processedDate between :start and :end
+              and s.processedDate >= :start
+              and s.processedDate < :end
               and (:assigneeId is null or exists (
                   select 1 from ServiceBillAssignee a
                   where a.serviceBillId = s.id and a.userId = :assigneeId

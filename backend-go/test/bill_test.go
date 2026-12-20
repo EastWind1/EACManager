@@ -611,6 +611,7 @@ func (s *BillStatServiceTest) TestSumAmountByMonth() {
 	after, err := s.statSrv.SumAmountByMonth(s.Ctx)
 	s.NoError(err)
 	afterMap := monthSumToMap(after)
+	s.Len(after, 12)
 	s.InDelta(3000.0, positiveDeltaSum(beforeMap, afterMap), 0.001)
 	s.Equal(2, positiveDeltaCount(beforeMap, afterMap))
 }

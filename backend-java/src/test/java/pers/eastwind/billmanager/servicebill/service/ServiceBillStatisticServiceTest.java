@@ -121,6 +121,7 @@ class ServiceBillStatisticServiceTest extends BaseServiceTest {
 
         // 统计结果不为空，且重复调用不报错
         assertNotNull(after);
+        assertEquals(12, after.size());
         List<MonthSumAmount> cached = serviceBillStatisticService.sumReceiveAmountByMonth();
         assertEquals(after.size(), cached.size());
     }
