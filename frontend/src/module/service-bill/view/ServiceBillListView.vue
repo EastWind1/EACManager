@@ -455,14 +455,14 @@ async function exportToZip() {
 }
 
 const { assign, process, processed } = useServiceBillActions({
-    getKeyFn: (id: number) => {
-      const row = data.value.items.find((item) => item.id === id)
-      return row?.number ?? String(id)
-    },
-    callback: async () => {
-      search.value = new Date().toString()
-    },
-  })
+  getKeyFn: (id: number) => {
+    const row = data.value.items.find((item) => item.id === id)
+    return row?.number ?? String(id)
+  },
+  callback: async () => {
+    search.value = new Date().toString()
+  },
+})
 
 const {
   assignDialog,

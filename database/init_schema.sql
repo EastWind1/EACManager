@@ -2,10 +2,10 @@
 -- PostgreSQL database dump
 --
 
-\restrict rlYDr8sURQiG39Bx782Z5G4ULdARiU2R5aRcx0pT2yQbNcByxxwxqBUOYl50KbG
+\restrict ta2reNVqXGot7AvVY7mgeXLYq64HlkT6EaHBOAK9NfgqddnhIdmy4xTfw9GBYle
 
--- Dumped from database version 18.7
--- Dumped by pg_dump version 18.7
+-- Dumped from database version 19.0
+-- Dumped by pg_dump version 19.0
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -784,5 +784,5 @@ CREATE INDEX idx_user_username ON public.sys_user USING btree (username);
 -- PostgreSQL database dump complete
 --
 
-\unrestrict rlYDr8sURQiG39Bx782Z5G4ULdARiU2R5aRcx0pT2yQbNcByxxwxqBUOYl50KbG
+\unrestrict ta2reNVqXGot7AvVY7mgeXLYq64HlkT6EaHBOAK9NfgqddnhIdmy4xTfw9GBYle
 

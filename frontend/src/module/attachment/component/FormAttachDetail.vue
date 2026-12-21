@@ -2,18 +2,27 @@
 <template>
   <v-container>
     <!-- 拖拽上传添加边框 -->
-    <v-row :class="{ 'border border-primary': !readonly && isDragging }"
-           @dragenter.prevent="isDragging = true"
-           @dragleave.prevent="isDragging = false" @dragover.prevent
-           @drop.prevent="!readonly && drop($event)">
+    <v-row
+      :class="{ 'border border-primary': !readonly && isDragging }"
+      @dragenter.prevent="isDragging = true"
+      @dragleave.prevent="isDragging = false"
+      @dragover.prevent
+      @drop.prevent="!readonly && drop($event)"
+    >
       <v-col v-for="attach in attachments" :key="attach.name" cols="12" md="4" sm="6" xl="3">
         <v-card class="h-full hover:elevation-4">
           <template #text>
-            <div v-if="downInfo.get(attach.id)?.downloading"
-                 class="flex h-full items-center justify-center">
-              <v-progress-circular :indeterminate="(downInfo.get(attach.id)?.progress ?? 0) <= 0"
-                                   :model-value="downInfo.get(attach.id)?.progress" color="primary"
-                                   size="40" width="4">
+            <div
+              v-if="downInfo.get(attach.id)?.downloading"
+              class="flex h-full items-center justify-center"
+            >
+              <v-progress-circular
+                :indeterminate="(downInfo.get(attach.id)?.progress ?? 0) <= 0"
+                :model-value="downInfo.get(attach.id)?.progress"
+                color="primary"
+                size="40"
+                width="4"
+              >
               </v-progress-circular>
             </div>
             <div v-else class="flex items-center gap-3">
@@ -22,24 +31,37 @@
             </div>
           </template>
           <template v-if="!downInfo.get(attach.id)?.downloading" #actions>
-            <v-btn v-permission="Permission.ATTACH_DOWNLOAD" size="small" variant="text"
-                   @click="preview(attach)">
+            <v-btn
+              v-permission="Permission.ATTACH_DOWNLOAD"
+              size="small"
+              variant="text"
+              @click="preview(attach)"
+            >
               <template #prepend>
                 <v-icon :icon="mdiMagnify"></v-icon>
               </template>
               预览
             </v-btn>
-            <v-btn v-permission="Permission.ATTACH_DOWNLOAD" size="small" variant="text"
-                   @click="download(attach)">
+            <v-btn
+              v-permission="Permission.ATTACH_DOWNLOAD"
+              size="small"
+              variant="text"
+              @click="download(attach)"
+            >
               <template #prepend>
                 <v-icon :icon="mdiDownload"></v-icon>
               </template>
               下载
             </v-btn>
             <v-spacer></v-spacer>
-            <v-btn v-permission="Permission.ATTACH_UPLOAD" :disabled="readonly" color="error"
-                   size="small"
-                   variant="text" @click="deleteAttach(attach)">
+            <v-btn
+              v-permission="Permission.ATTACH_UPLOAD"
+              :disabled="readonly"
+              color="error"
+              size="small"
+              variant="text"
+              @click="deleteAttach(attach)"
+            >
               <template #prepend>
                 <v-icon :icon="mdiTrashCan"></v-icon>
               </template>
@@ -49,9 +71,7 @@
         </v-card>
       </v-col>
       <v-col v-if="!readonly" v-permission="Permission.ATTACH_UPLOAD" cols="1">
-        <v-card class="cursor-pointer hover:elevation-4"
-                 width="53"
-                @click="upload">
+        <v-card class="cursor-pointer hover:elevation-4" width="53" @click="upload">
           <template #text>
             <v-icon :icon="mdiPlus"></v-icon>
           </template>
@@ -66,13 +86,20 @@
         {{ previewInfo.attachment.name }}
       </template>
       <v-card-text class="text-center">
-        <PDFPreview v-if="previewInfo.attachment.type === AttachType.PDF.value"
-                    :src="previewInfo.objectUrl"/>
-        <img v-if="previewInfo.attachment.type === AttachType.IMAGE.value"
-             :alt="previewInfo.attachment.name"
-             :src="previewInfo.objectUrl" style="object-fit: contain; max-width: 100%"/>
-        <ExcelPreview v-if="previewInfo.attachment.type === AttachType.EXCEL.value"
-                      :src="previewInfo.objectUrl"/>
+        <PDFPreview
+          v-if="previewInfo.attachment.type === AttachType.PDF.value"
+          :src="previewInfo.objectUrl"
+        />
+        <img
+          v-if="previewInfo.attachment.type === AttachType.IMAGE.value"
+          :alt="previewInfo.attachment.name"
+          :src="previewInfo.objectUrl"
+          style="object-fit: contain; max-width: 100%"
+        />
+        <ExcelPreview
+          v-if="previewInfo.attachment.type === AttachType.EXCEL.value"
+          :src="previewInfo.objectUrl"
+        />
       </v-card-text>
       <v-card-actions>
         <v-btn v-permission="Permission.ATTACH_DOWNLOAD" @click="download(previewInfo.attachment)">
@@ -85,14 +112,14 @@
 </template>
 
 <script lang="ts" setup>
-import {type Attach, AttachType} from '../model/Attach.ts'
-import {mdiDownload, mdiMagnify, mdiPlus, mdiTrashCan} from '@mdi/js'
-import {defineAsyncComponent, onUnmounted, ref} from 'vue'
+import { type Attach, AttachType } from '../model/Attach.ts'
+import { mdiDownload, mdiMagnify, mdiPlus, mdiTrashCan } from '@mdi/js'
+import { defineAsyncComponent, onUnmounted, ref } from 'vue'
 import AttachApi from '../api/AttachApi.ts'
-import {useUIStore} from '@/store/UIStore.ts'
-import {useFileSelector} from '../composable/FileSelector.ts'
-import {useUserStore} from '@/module/user/store/UserStore.ts'
-import {Permission} from '../model/Permission.ts'
+import { useUIStore } from '@/store/UIStore.ts'
+import { useFileSelector } from '../composable/FileSelector.ts'
+import { useUserStore } from '@/module/user/store/UserStore.ts'
+import { Permission } from '../model/Permission.ts'
 
 // 是否可编辑
 const props = defineProps<{
@@ -104,7 +131,7 @@ const props = defineProps<{
 const ExcelPreview = defineAsyncComponent(() => import('./ExcelPreview.vue'))
 const PDFPreview = defineAsyncComponent(() => import('./PDFPreview.vue'))
 
-const {warning} = useUIStore()
+const { warning } = useUIStore()
 const userStore = useUserStore()
 
 const attachments = defineModel<Attach[]>()
@@ -121,7 +148,7 @@ const previewInfo = ref<{
   // 对象 URL
   objectUrl: string
 }>({
-  attachment: {id: 0, name: '', type: AttachType.OTHER.value},
+  attachment: { id: 0, name: '', type: AttachType.OTHER.value },
   objectUrl: '',
 })
 // 文件缓存，避免多次从服务器获取同一文件
@@ -137,7 +164,7 @@ async function loadFile(attach: Attach): Promise<string> {
   }
 
   // 先登记下载状态，避免请求过快失败时 finally 取不到记录
-  downInfo.value.set(attach.id, {downloading: true, progress: 0})
+  downInfo.value.set(attach.id, { downloading: true, progress: 0 })
 
   return await AttachApi.download(attach, (e) => {
     const info = downInfo.value.get(attach.id)
@@ -179,7 +206,7 @@ async function preview(attach: Attach) {
 
   try {
     const url = await loadFile(attach)
-    previewInfo.value = {attachment: attach, objectUrl: url}
+    previewInfo.value = { attachment: attach, objectUrl: url }
     previewDialog.value = true
   } catch (err) {
     // 请求错误已由 HttpClient 统一提示

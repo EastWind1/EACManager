@@ -73,7 +73,7 @@
 </template>
 
 <script lang="ts" setup>
-import {ref, useTemplateRef } from 'vue'
+import { ref, useTemplateRef } from 'vue'
 import { useRouter } from 'vue-router'
 import UserApi from '../api/UserApi'
 import {
