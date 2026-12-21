@@ -142,66 +142,6 @@
                 </template>
                 处理完成
               </v-btn>
-              <v-btn
-                v-permission="Permission.SERVICE_BILL_FINISH"
-                :disabled="loading"
-                color="primary"
-                @click="finish(selectedIds)"
-              >
-                <template #prepend>
-                  <v-icon :icon="mdiCashCheck"></v-icon>
-                </template>
-                回款完成
-              </v-btn>
-              <div
-                v-permission="[
-                  Permission.SERVICE_BILL_CANCEL_PROCESS,
-                  Permission.SERVICE_BILL_CANCEL_PROCESSED,
-                  Permission.SERVICE_BILL_CANCEL_FINISH,
-                ]"
-              >
-                <v-menu location="bottom">
-                  <template #activator="{ props }">
-                    <v-btn :disabled="loading" v-bind="props" color="warning">
-                      <template #prepend>
-                        <v-icon :icon="mdiCancel"></v-icon>
-                      </template>
-                      取消操作
-                    </v-btn>
-                  </template>
-                  <v-list density="compact">
-                    <v-list-item
-                      v-permission="Permission.SERVICE_BILL_CANCEL_PROCESS"
-                      @click="cancelProcess(selectedIds)"
-                    >
-                      <v-list-item-title>取消处理</v-list-item-title>
-                    </v-list-item>
-                    <v-list-item
-                      v-permission="Permission.SERVICE_BILL_CANCEL_PROCESSED"
-                      @click="cancelProcessed(selectedIds)"
-                    >
-                      <v-list-item-title>取消处理完成</v-list-item-title>
-                    </v-list-item>
-                    <v-list-item
-                      v-permission="Permission.SERVICE_BILL_CANCEL_FINISH"
-                      @click="cancelFinish(selectedIds)"
-                    >
-                      <v-list-item-title>取消完成</v-list-item-title>
-                    </v-list-item>
-                  </v-list>
-                </v-menu>
-              </div>
-              <v-btn
-                v-permission="Permission.SERVICE_BILL_DELETE"
-                :disabled="loading"
-                color="error"
-                @click="remove(selectedIds)"
-              >
-                <template #prepend>
-                  <v-icon :icon="mdiTrashCan"></v-icon>
-                </template>
-                删除
-              </v-btn>
             </v-row>
           </v-col>
         </v-row>
@@ -288,14 +228,11 @@ import { storeToRefs } from 'pinia'
 import { useRouterStore } from '@/store/RouterStore.ts'
 import {
   mdiAccountSwitch,
-  mdiCancel,
-  mdiCashCheck,
   mdiExport,
   mdiFilter,
   mdiImport,
   mdiMagnify,
   mdiPlus,
-  mdiTrashCan,
   mdiWrench,
   mdiWrenchCheck,
 } from '@mdi/js'
@@ -517,8 +454,7 @@ async function exportToZip() {
   }
 }
 
-const { assign, process, processed, finish, remove, cancelProcess, cancelProcessed, cancelFinish } =
-  useServiceBillActions({
+const { assign, process, processed } = useServiceBillActions({
     getKeyFn: (id: number) => {
       const row = data.value.items.find((item) => item.id === id)
       return row?.number ?? String(id)

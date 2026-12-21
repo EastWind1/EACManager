@@ -22,3 +22,6 @@ minimumReleaseAgeExclude:
   - vite-plus@1.11.0 || 1.11.1
 overrides:
   vite@*: 'catalog:'
+permissions:
+  vue-router:
+    skills: false

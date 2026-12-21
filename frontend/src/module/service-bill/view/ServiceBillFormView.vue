@@ -387,7 +387,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import {
   type ServiceBill,
   ServiceBillState,
@@ -457,6 +457,7 @@ const serviceBill = ref<ServiceBill>({
 })
 // 页面是否编辑状态
 const isEditState = ref(false)
+const form = useTemplateRef('form')
 // 表单验证状态
 const valid = ref(false)
 // 公司信息,用于下拉框处理
@@ -494,6 +495,7 @@ async function companySelect() {
  * 提交表单
  */
 async function save() {
+  await form.value?.validate()
   if (valid.value) {
     let bill
     // 编辑保存

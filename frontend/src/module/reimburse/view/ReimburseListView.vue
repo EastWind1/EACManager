@@ -79,70 +79,6 @@
               </v-btn>
 
               <v-btn
-                v-permission="Permission.REIMBURSE_PROCESS"
-                :disabled="loading"
-                color="primary"
-                @click="process(selectedIds)"
-              >
-                <template #prepend>
-                  <v-icon :icon="mdiSend"></v-icon>
-                </template>
-                提交
-              </v-btn>
-              <v-btn
-                v-permission="Permission.REIMBURSE_FINISH"
-                :disabled="loading"
-                color="primary"
-                @click="finish(selectedIds)"
-              >
-                <template #prepend>
-                  <v-icon :icon="mdiCheckCircle"></v-icon>
-                </template>
-                完成
-              </v-btn>
-              <div
-                v-permission="[
-                  Permission.REIMBURSE_CANCEL_PROCESS,
-                  Permission.REIMBURSE_CANCEL_FINISH,
-                ]"
-              >
-                <v-menu location="bottom">
-                  <template #activator="{ props }">
-                    <v-btn :disabled="loading" v-bind="props" color="warning">
-                      <template #prepend>
-                        <v-icon :icon="mdiCancel"></v-icon>
-                      </template>
-                      取消操作
-                    </v-btn>
-                  </template>
-                  <v-list density="compact">
-                    <v-list-item
-                      v-permission="Permission.REIMBURSE_CANCEL_PROCESS"
-                      @click="cancelProcess(selectedIds)"
-                    >
-                      <v-list-item-title>取消处理</v-list-item-title>
-                    </v-list-item>
-                    <v-list-item
-                      v-permission="Permission.REIMBURSE_CANCEL_FINISH"
-                      @click="cancelFinish(selectedIds)"
-                    >
-                      <v-list-item-title>取消处理完成</v-list-item-title>
-                    </v-list-item>
-                  </v-list>
-                </v-menu>
-              </div>
-              <v-btn
-                v-permission="Permission.REIMBURSE_DELETE"
-                :disabled="loading"
-                color="error"
-                @click="remove(selectedIds)"
-              >
-                <template #prepend>
-                  <v-icon :icon="mdiTrashCan"></v-icon>
-                </template>
-                删除
-              </v-btn>
-              <v-btn
                 v-permission="Permission.REIMBURSE_EXPORT"
                 :disabled="loading"
                 variant="tonal"
@@ -152,6 +88,17 @@
                   <v-icon :icon="mdiExport"></v-icon>
                 </template>
                 导出
+              </v-btn>
+              <v-btn
+                v-permission="Permission.REIMBURSE_PROCESS"
+                :disabled="loading"
+                color="primary"
+                @click="process(selectedIds)"
+              >
+                <template #prepend>
+                  <v-icon :icon="mdiSend"></v-icon>
+                </template>
+                提交
               </v-btn>
             </v-row>
           </v-col>
@@ -216,15 +163,12 @@ import {useReimburseActions} from '../composable/ReimburseActions'
 import {storeToRefs} from 'pinia'
 import {Permission} from '../model/Permission'
 import {
-  mdiCancel,
-  mdiCheckCircle,
   mdiExport,
   mdiFilter,
   mdiImport,
   mdiMagnify,
   mdiPlus,
   mdiSend,
-  mdiTrashCan,
 } from '@mdi/js'
 import {useDate, useHotkey} from 'vuetify/framework'
 import {useRouterStore} from '@/store/RouterStore'
@@ -363,7 +307,7 @@ async function loadItems(options: {
 }
 
 // 动作结果
-const {process, finish, remove, cancelProcess, cancelFinish} = useReimburseActions({
+const {process} = useReimburseActions({
   getKeyFn: (id: number) => {
     const row = data.value.items.find((item) => item.id === id)
     return row?.number ?? String(id)

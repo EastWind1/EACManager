@@ -45,7 +45,10 @@ func GenerateExcelFromList(rows [][]string, targetPath string) error {
 	}
 	f := excelize.NewFile()
 	defer f.Close()
-	index, err := f.NewSheet("导出结果")
+	if err := f.SetSheetName("Sheet1", "导出结果"); err != nil {
+		return errs.NewFileOpError("", targetPath, err)
+	}
+	index, err := f.GetSheetIndex("导出结果")
 	if err != nil {
 		return errs.NewFileOpError("", targetPath, err)
 	}

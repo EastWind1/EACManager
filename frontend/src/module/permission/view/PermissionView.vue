@@ -148,7 +148,7 @@
           </v-toolbar>
         </template>
         <template #text>
-          <v-form v-model="roleValid">
+          <v-form ref="form" v-model="roleValid">
             <v-text-field
               v-model="roleForm.code"
               :disabled="!!roleForm.id"
@@ -190,7 +190,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, useTemplateRef } from 'vue'
 import {
   mdiAccountCogOutline,
   mdiClose,
@@ -231,6 +231,7 @@ const selectedPermissionIds = ref<number[]>([])
 
 const roleDialog = ref(false)
 const roleValid = ref(true)
+const form = useTemplateRef('form')
 const roleForm = ref<Role>({
   code: '',
   name: '',
@@ -352,6 +353,7 @@ function editRole(role: Role) {
 }
 
 async function saveRole() {
+  await form.value?.validate()
   if (!roleValid.value) {
     return
   }

@@ -34,25 +34,27 @@
         明细
       </template>
       <template #text>
-        <v-container>
-          <v-row>
-            <v-col cols="12" md="4" sm="6" xl="3">
-              <v-text-field
-                v-model="dialogData.name"
-                :rules="[requiredRule]"
-                label="项目名称"
-              ></v-text-field>
-            </v-col>
-            <v-col cols="12" md="4" sm="6" xl="3">
-              <v-number-input
-                v-model="dialogData.amount"
-                :precision="2"
-                label="金额"
-                prefix="￥"
-              ></v-number-input>
-            </v-col>
-          </v-row>
-        </v-container>
+        <v-form ref="form" v-model="valid">
+          <v-container>
+            <v-row>
+              <v-col cols="12" md="4" sm="6" xl="3">
+                <v-text-field
+                  v-model="dialogData.name"
+                  :rules="[requiredRule]"
+                  label="项目名称"
+                ></v-text-field>
+              </v-col>
+              <v-col cols="12" md="4" sm="6" xl="3">
+                <v-number-input
+                  v-model="dialogData.amount"
+                  :precision="2"
+                  label="金额"
+                  prefix="￥"
+                ></v-number-input>
+              </v-col>
+            </v-row>
+          </v-container>
+        </v-form>
       </template>
       <template #actions>
         <v-btn color="primary" text="保存" @click="saveDialog"></v-btn>
@@ -64,7 +66,7 @@
 <script lang="ts" setup>
 import { mdiDelete, mdiListBox, mdiPencil, mdiPlus } from '@mdi/js'
 import { type ReimburseDetail, type Reimburse } from '../model/Reimburse'
-import { computed, ref, toRefs } from 'vue'
+import { computed, ref, toRefs, useTemplateRef } from 'vue'
 
 // 当前订单数据
 const reimbursement = defineModel<Reimburse>()
@@ -76,6 +78,8 @@ const { readonly } = toRefs(props)
 
 // 是否显示模态框
 const showDialog = ref(false)
+const form = useTemplateRef('form')
+const valid = ref(false)
 // 模态框默认值
 const DEFAULT_VALUE = {
   name: '',
@@ -116,7 +120,11 @@ function editDetail(item: ReimburseDetail) {
 }
 
 // 保存
-function saveDialog() {
+async function saveDialog() {
+  await form.value?.validate()
+  if (!valid.value) {
+    return
+  }
   // 单独处理新增
   if (!curEditItem) {
     reimbursement.value!.details.push({

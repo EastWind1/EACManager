@@ -2,7 +2,7 @@
   <v-main class="grid place-items-center">
     <v-card class="min-w-lg p-10">
       <v-card-title class="text-center">服务单管理系统</v-card-title>
-      <v-form v-model="valid">
+      <v-form ref="form" v-model="valid">
         <v-text-field
           v-model="username"
           :prepend-inner-icon="mdiAccount"
@@ -27,7 +27,7 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, useTemplateRef } from 'vue'
 import { mdiAccount, mdiEye, mdiEyeOff, mdiLock } from '@mdi/js'
 import UserApi from '../api/UserApi'
 import { useRoute, useRouter } from 'vue-router'
@@ -42,6 +42,7 @@ const { loading } = storeToRefs(store)
 const router = useRouter()
 const route = useRoute()
 const { setUser } = useUserStore()
+const form = useTemplateRef('form')
 
 // 用户名
 const username = ref('')
@@ -57,6 +58,7 @@ const required = (value: string) => !!value || '不能为空'
 
 // 登陆
 async function login() {
+  await form.value?.validate()
   if (!valid.value) {
     return
   }

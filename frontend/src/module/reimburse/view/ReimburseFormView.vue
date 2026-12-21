@@ -223,7 +223,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import { type Reimburse, ReimburseState } from '../model/Reimburse.ts'
 import ReimburseDetail from '../component/ReimburseDetail.vue'
 import ReimburseApi from '../api/ReimburseApi.ts'
@@ -267,6 +267,7 @@ const reimbursement = ref<Reimburse>({
 })
 // 页面是否编辑状态
 const isEditState = ref(false)
+const form = useTemplateRef('form')
 // 表单验证状态
 const valid = ref(false)
 // 当前 Tab 页
@@ -281,6 +282,7 @@ const requiredRule = (v: unknown) => !!v || '必填项'
  * 保存
  */
 async function save() {
+  await form.value?.validate()
   if (valid.value) {
     let bill
     // 编辑保存

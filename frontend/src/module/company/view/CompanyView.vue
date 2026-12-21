@@ -54,7 +54,7 @@
           {{ dialogData.title }}
         </template>
         <template #text>
-          <v-form v-model="dialogData.valid">
+          <v-form ref="form" v-model="dialogData.valid">
             <v-text-field
               v-model="dialogData.company.name"
               :rules="[required]"
@@ -80,7 +80,7 @@
 </template>
 
 <script lang="ts" setup>
-import {ref} from 'vue'
+import {ref, useTemplateRef} from 'vue'
 import {Permission} from '../model/Permission'
 import {mdiClose, mdiPencil, mdiPlus} from '@mdi/js'
 import {useUIStore} from '@/store/UIStore'
@@ -129,6 +129,7 @@ const dialogData = ref<{
   // 表单当前公司
   company: {...COMPANY_DEFAULT},
 })
+const form = useTemplateRef('form')
 
 // 必填
 const required = (v: string) => !!v || '必填'
@@ -167,6 +168,7 @@ function edit(company: Company) {
 
 // 保存公司信息
 async function save() {
+  await form.value?.validate()
   if (!dialogData.value.valid) {
     return
   }

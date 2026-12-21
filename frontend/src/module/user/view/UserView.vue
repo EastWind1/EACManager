@@ -57,7 +57,7 @@
           {{ dialogData.title }}
         </template>
         <template #text>
-          <v-form v-model="dialogData.valid">
+          <v-form ref="form" v-model="dialogData.valid">
             <v-label>基本信息</v-label>
             <v-divider class="pb-4"></v-divider>
 
@@ -108,7 +108,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { ref, useTemplateRef } from 'vue'
 import { type User } from '../model/User'
 import { Permission } from '../model/Permission'
 import { mdiClose, mdiPencil, mdiPlus } from '@mdi/js'
@@ -184,6 +184,7 @@ const dialogData = ref<{
   valid: true,
   user: { ...USER_DEFAULT },
 })
+const form = useTemplateRef('form')
 
 // 必填
 const required = (v: string) => !!v || '必填'
@@ -233,6 +234,7 @@ function edit(user: User) {
 
 // 保存用户信息
 async function saveUser() {
+  await form.value?.validate()
   if (!dialogData.value.valid) {
     return
   }

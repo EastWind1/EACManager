@@ -14,42 +14,30 @@
           </template>
           <template #text>
             <v-row>
-              <v-hover v-slot="{ isHovering, props }">
-                <v-col
-                  v-bind="props"
-                  :class="{ 'bg-primary/5': isHovering }"
-                  class="cursor-pointer text-center"
-                  cols="6"
-                  @click="billStateClick(ServiceBillState.CREATED.value)"
-                >
-                  <div>待处理</div>
-                  <h1>{{ countByState?.CREATED ?? 0 }}</h1>
-                </v-col>
-              </v-hover>
-              <v-hover v-slot="{ isHovering, props }">
-                <v-col
-                  v-bind="props"
-                  :class="{ 'bg-primary/5': isHovering }"
-                  class="cursor-pointer text-center"
-                  cols="6"
-                  @click="billStateClick(ServiceBillState.PROCESSING.value)"
-                >
-                  <div>处理中</div>
-                  <h1>{{ countByState?.PROCESSING ?? 0 }}</h1>
-                </v-col>
-              </v-hover>
-              <v-hover v-slot="{ isHovering, props }">
-                <v-col
-                  v-bind="props"
-                  :class="{ 'bg-primary/5': isHovering }"
-                  class="cursor-pointer text-center"
-                  cols="6"
-                  @click="billStateClick(ServiceBillState.PROCESSED.value)"
-                >
-                  <div>处理完成</div>
-                  <h1>{{ countByState?.PROCESSED ?? 0 }}</h1>
-                </v-col>
-              </v-hover>
+              <v-col
+                class="cursor-pointer text-center hover:bg-primary/5"
+                cols="6"
+                @click="billStateClick(ServiceBillState.CREATED.value)"
+              >
+                <div>待处理</div>
+                <h1>{{ countByState?.CREATED ?? 0 }}</h1>
+              </v-col>
+              <v-col
+                class="cursor-pointer text-center hover:bg-primary/5"
+                cols="6"
+                @click="billStateClick(ServiceBillState.PROCESSING.value)"
+              >
+                <div>处理中</div>
+                <h1>{{ countByState?.PROCESSING ?? 0 }}</h1>
+              </v-col>
+              <v-col
+                class="cursor-pointer text-center hover:bg-primary/5"
+                cols="6"
+                @click="billStateClick(ServiceBillState.PROCESSED.value)"
+              >
+                <div>处理完成</div>
+                <h1>{{ countByState?.PROCESSED ?? 0 }}</h1>
+              </v-col>
             </v-row>
           </template>
         </v-card>
@@ -92,48 +80,36 @@
           </template>
           <template #text>
             <v-row>
-              <v-hover v-slot="{ isHovering, props }">
-                <v-col
-                  v-bind="props"
-                  :class="{ 'bg-primary/5': isHovering }"
-                  class="cursor-pointer text-center"
-                  cols="6"
-                  @click="reimburseStateClick(ReimburseState.CREATED.value)"
-                >
-                  <div>待提交</div>
-                  <h1>
-                    {{ reimburseCountByState?.CREATED ?? 0 }}
-                  </h1>
-                </v-col>
-              </v-hover>
-              <v-hover v-slot="{ isHovering, props }">
-                <v-col
-                  v-bind="props"
-                  :class="{ 'bg-primary/5': isHovering }"
-                  class="cursor-pointer text-center"
-                  cols="6"
-                  @click="reimburseStateClick(ReimburseState.PROCESSING.value)"
-                >
-                  <div>处理中</div>
-                  <h1>
-                    {{ reimburseCountByState?.PROCESSING ?? 0 }}
-                  </h1>
-                </v-col>
-              </v-hover>
-              <v-hover v-slot="{ isHovering, props }">
-                <v-col
-                  v-bind="props"
-                  :class="{ 'bg-primary/5': isHovering }"
-                  class="cursor-pointer text-center"
-                  cols="6"
-                  @click="reimburseStateClick(ReimburseState.FINISHED.value)"
-                >
-                  <div>已完成</div>
-                  <h1>
-                    {{ reimburseCountByState?.FINISHED ?? 0 }}
-                  </h1>
-                </v-col>
-              </v-hover>
+              <v-col
+                class="cursor-pointer text-center hover:bg-primary/5"
+                cols="6"
+                @click="reimburseStateClick(ReimburseState.CREATED.value)"
+              >
+                <div>待提交</div>
+                <h1>
+                  {{ reimburseCountByState?.CREATED ?? 0 }}
+                </h1>
+              </v-col>
+              <v-col
+                class="cursor-pointer text-center hover:bg-primary/5"
+                cols="6"
+                @click="reimburseStateClick(ReimburseState.PROCESSING.value)"
+              >
+                <div>处理中</div>
+                <h1>
+                  {{ reimburseCountByState?.PROCESSING ?? 0 }}
+                </h1>
+              </v-col>
+              <v-col
+                class="cursor-pointer text-center hover:bg-primary/5"
+                cols="6"
+                @click="reimburseStateClick(ReimburseState.FINISHED.value)"
+              >
+                <div>已完成</div>
+                <h1>
+                  {{ reimburseCountByState?.FINISHED ?? 0 }}
+                </h1>
+              </v-col>
             </v-row>
           </template>
         </v-card>
@@ -221,7 +197,9 @@ const reimburseAmountLabel = computed(() =>
   reimburseAmountGroupByMonth.value.map((item) => toMonthLabel(item.month)),
 )
 // 报销单图表值
-const reimburseAmountValue = computed(() => reimburseAmountGroupByMonth.value.map((item) => item.amount))
+const reimburseAmountValue = computed(() =>
+  reimburseAmountGroupByMonth.value.map((item) => item.amount),
+)
 
 // 服务单统计数量点击跳转
 async function billStateClick(state: ServiceBillStateValue) {

@@ -33,27 +33,29 @@
         明细
       </template>
       <template #text>
-        <v-container>
-          <v-row>
-            <v-col cols="12" md="4" sm="6" xl="3">
-              <v-text-field
-                v-model="dialogData.device"
-                :rules="[requiredRule]"
-                label="设备类型"
-              ></v-text-field>
-            </v-col>
-            <v-col cols="12" md="4" sm="6" xl="3">
-              <v-number-input v-model="dialogData.unitPrice" label="单价"></v-number-input>
-            </v-col>
-            <v-col cols="12" md="4" sm="6" xl="3">
-              <v-number-input v-model="dialogData.quantity" label="数量"></v-number-input>
-            </v-col>
+        <v-form ref="form" v-model="valid">
+          <v-container>
+            <v-row>
+              <v-col cols="12" md="4" sm="6" xl="3">
+                <v-text-field
+                  v-model="dialogData.device"
+                  :rules="[requiredRule]"
+                  label="设备类型"
+                ></v-text-field>
+              </v-col>
+              <v-col cols="12" md="4" sm="6" xl="3">
+                <v-number-input v-model="dialogData.unitPrice" label="单价"></v-number-input>
+              </v-col>
+              <v-col cols="12" md="4" sm="6" xl="3">
+                <v-number-input v-model="dialogData.quantity" label="数量"></v-number-input>
+              </v-col>
 
-            <v-col cols="12" md="4" sm="6" xl="3">
-              <v-text-field v-model="dialogData.remark" label="备注"></v-text-field>
-            </v-col>
-          </v-row>
-        </v-container>
+              <v-col cols="12" md="4" sm="6" xl="3">
+                <v-text-field v-model="dialogData.remark" label="备注"></v-text-field>
+              </v-col>
+            </v-row>
+          </v-container>
+        </v-form>
       </template>
       <template #actions>
         <v-container>
@@ -73,7 +75,7 @@
 <script lang="ts" setup>
 import { mdiDelete, mdiListBox, mdiPencil, mdiPlus } from '@mdi/js'
 import { type ServiceBill, type ServiceBillDetail } from '../model/ServiceBill'
-import { computed, ref, toRefs, watchEffect } from 'vue'
+import { computed, ref, toRefs, useTemplateRef, watchEffect } from 'vue'
 
 // 当前订单数据
 const serviceBill = defineModel<ServiceBill>()
@@ -85,6 +87,8 @@ const { readonly } = toRefs(props)
 
 // 是否显示模态框
 const showDialog = ref(false)
+const form = useTemplateRef('form')
+const valid = ref(false)
 // 模态框默认值
 const DEFAULT_VALUE = {
   device: '',
@@ -136,7 +140,11 @@ function editDetail(item: ServiceBillDetail) {
 }
 
 // 保存
-function saveDialog() {
+async function saveDialog() {
+  await form.value?.validate()
+  if (!valid.value) {
+    return
+  }
   // 单独处理新增
   if (!curEditItem) {
     serviceBill.value!.details.push({
