@@ -4,24 +4,15 @@ catalog:
   vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
   vite-plus: 1.11.1
 minimumReleaseAgeExclude:
-  - '@volar/language-core@2.4.33'
-  - '@volar/language-service@2.4.33'
-  - '@volar/source-map@2.4.33'
-  - '@volar/typescript@2.4.33'
-  - '@vue/language-core@3.4.1'
-  - vue-tsc@3.4.1
-  - '@voidzero-dev/vite-plus-core@8.4.4000 || 8.4.4001'
-  - '@voidzero-dev/vite-plus-darwin-arm64@1.11.0 || 1.11.1'
-  - '@voidzero-dev/vite-plus-darwin-x64@1.11.0 || 1.11.1'
-  - '@voidzero-dev/vite-plus-linux-arm64-gnu@1.11.0 || 1.11.1'
-  - '@voidzero-dev/vite-plus-linux-arm64-musl@1.11.0 || 1.11.1'
-  - '@voidzero-dev/vite-plus-linux-x64-gnu@1.11.0 || 1.11.1'
-  - '@voidzero-dev/vite-plus-linux-x64-musl@1.11.0 || 1.11.1'
-  - '@voidzero-dev/vite-plus-win32-arm64-msvc@1.11.0 || 1.11.1'
-  - '@voidzero-dev/vite-plus-win32-x64-msvc@1.11.0 || 1.11.1'
-  - vite-plus@1.11.0 || 1.11.1
+  - '@volar/language-core@2.4.35'
+  - '@volar/language-service@2.4.35'
+  - '@volar/source-map@2.4.35'
+  - '@volar/typescript@2.4.35'
+  - '@vue/language-core@3.4.4'
+  - vue-tsc@3.4.4
 overrides:
   vite@*: 'catalog:'
+  typescript: npm:typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2
 permissions:
   vue-router:
     skills: false
