@@ -38,11 +38,11 @@ def root() -> dict[str, str]:
 
 
 @app.post("/ocr")
-async def ocr(file: UploadFile | None = None) -> dict[str, Any]:
+def ocr(file: UploadFile | None = None) -> dict[str, Any]:
     if not file:
         raise ValueError("file is null")
-    file_byte = await file.read(2048)
-    await file.seek(0)
+    file_byte = file.file.read(2048)
+    file.file.seek(0)
     file_mime = guess_mime(file_byte)
     if file_mime is None:
         raise ValueError("file type not support")
