@@ -5,6 +5,7 @@ import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.apache.pdfbox.text.PDFTextStripper;
+import org.apache.tika.Tika;
 import org.springframework.core.io.Resource;
 import pers.eastwind.billmanager.attach.model.AttachType;
 import pers.eastwind.billmanager.common.exception.BizException;
@@ -14,17 +15,20 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
 
 @Slf4j
 public class FileUtil {
     private static final Pattern BAN_CHAR = Pattern.compile("[<>:\"/\\\\|?*]");
+    private static final Tika TIKA = new Tika();
 
     /**
      * 校验文件名
@@ -43,23 +47,44 @@ public class FileUtil {
     }
 
 
+    /**
+     * 根据魔数判断文件内容实际类型
+     */
     private static AttachType getFileType(Path path) throws IOException {
-        String mimeType = Files.probeContentType(path);
-        if (mimeType == null) {
-            return AttachType.OTHER;
+        String mimeType;
+        try (InputStream in = Files.newInputStream(path)) {
+            mimeType = TIKA.detect(in);
         }
         return switch (mimeType) {
             case "application/pdf" -> AttachType.PDF;
             case "image/jpeg", "image/png", "image/gif" -> AttachType.IMAGE;
-            case "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ->
-                    AttachType.WORD;
-            case "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" ->
-                    AttachType.EXCEL;
+            case "application/msword" -> AttachType.WORD;
+            case "application/vnd.ms-excel" -> AttachType.EXCEL;
+            // tika-core 的魔数只能识别到 OOXML 容器，需按内部条目区分 Word / Excel
+            case "application/x-tika-ooxml", "application/zip" -> detectOoxml(path);
             // 禁止可执行文件
             case "application/x-msdownload", "application/x-executable", "application/x-sh", "application/x-bat" ->
                     throw new FileOpException("不支持的文件类型: " + mimeType);
             default -> AttachType.OTHER;
         };
+    }
+
+    private static AttachType detectOoxml(Path path) {
+        try (ZipFile zip = new ZipFile(path.toFile())) {
+            var entries = zip.entries();
+            while (entries.hasMoreElements()) {
+                String name = entries.nextElement().getName();
+                if ("word/document.xml".equals(name)) {
+                    return AttachType.WORD;
+                }
+                if ("xl/workbook.xml".equals(name)) {
+                    return AttachType.EXCEL;
+                }
+            }
+        } catch (IOException ignored) {
+            // 不是合法 zip 时按其他类型处理
+        }
+        return AttachType.OTHER;
     }
 
     /**
@@ -105,6 +130,9 @@ public class FileUtil {
         try {
             Files.copy(resource.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
             return getFileType(target);
+        } catch (FileOpException e) {
+            deleteQuietly(target);
+            throw e;
         } catch (Exception e) {
             deleteQuietly(target);
             throw new FileOpException("上传文件失败", e);
