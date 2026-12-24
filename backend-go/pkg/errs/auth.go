@@ -1,9 +1,5 @@
 package errs
 
-import (
-	"errors"
-)
-
 type UnauthError struct {
 	msg   string
 	err   error
@@ -37,13 +33,8 @@ func NewUnauthError(message string, e ...error) *UnauthError {
 
 	if len(e) > 0 {
 		err.err = e[0]
-		if se, ok := errors.AsType[StackError](e[0]); ok {
-			err.stack = se.Stack()
-		}
 	}
-	if len(err.stack) == 0 {
-		err.stack = GetStack()
-	}
+	err.stack = GetStack(err.err)
 	return err
 }
 
@@ -79,12 +70,7 @@ func NewAuthError(message string, e ...error) *AuthError {
 	}
 	if len(e) > 0 {
 		err.err = e[0]
-		if se, ok := errors.AsType[StackError](e[0]); ok {
-			err.stack = se.Stack()
-		}
 	}
-	if len(err.stack) == 0 {
-		err.stack = GetStack()
-	}
+	err.stack = GetStack(err.err)
 	return err
 }

@@ -3,6 +3,7 @@ package pers.eastwind.billmanager.common.model;
 import lombok.Builder;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
+import pers.eastwind.billmanager.common.exception.BizException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +25,16 @@ public class ActionsResult<P, R> {
                 R r = action.apply(param);
                 rows.add(Row.<P, R>builder().param(param).success(true).result(r).build());
                 result.setSuccessCount(result.getSuccessCount() + 1);
+            } catch (BizException e) {
+                if (e.getCause() != null) {
+                    log.error("执行操作失败: {} {}", param.toString(), e.getMessage(), e);
+                } else if (log.isDebugEnabled()) {
+                    log.warn("执行操作失败: {} {}", param.toString(), e.getMessage(), e);
+                } else {
+                    log.warn("执行操作失败: {} {}", param.toString(), e.getMessage());
+                }
+                rows.add(Row.<P, R>builder().param(param).success(false).message(e.getMessage()).build());
+                result.setFailCount(result.getFailCount() + 1);
             } catch (Exception e) {
                 log.error("执行操作失败: {} {}", param.toString(), e.getMessage(), e);
                 rows.add(Row.<P, R>builder().param(param).success(false).message(e.getMessage()).build());

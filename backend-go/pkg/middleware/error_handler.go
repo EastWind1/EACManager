@@ -9,30 +9,37 @@ import (
 	"github.com/gofiber/fiber/v3/log"
 )
 
+func logWithStack(logf func(string, ...any), msg string, stack []byte) {
+	if len(stack) == 0 {
+		logf("%v", msg)
+		return
+	}
+	logf("%v\n%s", msg, stack)
+}
+
 func ErrorHandler() fiber.ErrorHandler {
 	return func(c fiber.Ctx, err error) error {
 		if stackErr, ok := errors.AsType[errs.StackError](err); ok {
-			log.Errorf("%v", stackErr.Error())
-			log.Errorf("%v", string(stackErr.Stack()))
+			logWithStack(log.Errorf, stackErr.Error(), stackErr.Stack())
 
 			var bizError *errs.BizError
 			var authError *errs.AuthError
 			var unauthError *errs.UnauthError
 			var fileOpError *errs.FileOpError
 			switch {
-			case errors.As(stackErr, &bizError):
+			case errors.As(err, &bizError):
 				return c.Status(fiber.StatusBadRequest).JSON(result.Error[any](bizError.Error()))
-			case errors.As(stackErr, &authError):
+			case errors.As(err, &authError):
 				return c.Status(fiber.StatusForbidden).JSON(result.Error[any](authError.Error()))
-			case errors.As(stackErr, &unauthError):
+			case errors.As(err, &unauthError):
 				return c.Status(fiber.StatusUnauthorized).JSON(result.Error[any](unauthError.Error()))
-			case errors.As(stackErr, &fileOpError):
+			case errors.As(err, &fileOpError):
 				return c.Status(fiber.StatusInternalServerError).JSON(result.Error[any](fileOpError.ErrorWithoutPath()))
 			}
 		}
 
-		// 其他未处理异常, 未处理异常由 recover 打印栈
-		log.Errorf("%+v", err)
+		// 其他未处理异常由 recover 打印 panic 栈，普通错误在此补采集堆栈
+		logWithStack(log.Errorf, err.Error(), errs.GetStack(err))
 		return c.Status(500).JSON(result.Error[any]("内部异常"))
 	}
 }

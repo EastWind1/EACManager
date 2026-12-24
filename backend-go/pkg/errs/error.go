@@ -1,14 +1,23 @@
 package errs
 
 import (
+	"backend-go/pkg/logger"
 	"bytes"
 	"errors"
 	"fmt"
 	"runtime"
 )
 
-func GetStack() []byte {
-	// 跳过 NewError + GetStack + runtime.Callers 自身帧
+func GetStack(cause error) []byte {
+	if cause != nil {
+		if se, ok := errors.AsType[StackError](cause); ok && len(se.Stack()) > 0 {
+			return se.Stack()
+		}
+	} else if !logger.IsDebugEnabled() {
+		return nil
+	}
+
+	// 跳过 GetStack + runtime.Callers 自身帧
 	const skip = 3
 	const depth = 8
 	pc := make([]uintptr, depth)
@@ -71,13 +80,8 @@ func NewBizError(message string, e ...error) *BizError {
 
 	if len(e) > 0 {
 		err.err = e[0]
-		if se, ok := errors.AsType[StackError](e[0]); ok {
-			err.stack = se.Stack()
-		}
 	}
-	if len(err.stack) == 0 {
-		err.stack = GetStack()
-	}
+	err.stack = GetStack(err.err)
 	return err
 }
 
@@ -131,12 +135,7 @@ func NewFileOpError(message string, path string, e ...error) *FileOpError {
 	}
 	if len(e) > 0 {
 		err.err = e[0]
-		if se, ok := errors.AsType[StackError](e[0]); ok {
-			err.stack = se.Stack()
-		}
 	}
-	if len(err.stack) == 0 {
-		err.stack = GetStack()
-	}
+	err.stack = GetStack(err.err)
 	return err
 }

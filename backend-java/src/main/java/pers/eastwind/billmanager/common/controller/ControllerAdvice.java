@@ -111,7 +111,13 @@ public class ControllerAdvice implements ResponseBodyAdvice<Object> {
     @ExceptionHandler(BizException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Result<Object> handleBizException(BizException e) {
-        log.error(e.getMessage(), e);
+        if (e.getCause() != null) {
+            log.error("业务处理异常: {}", e.getMessage(), e);
+        } else if (log.isDebugEnabled()) {
+            log.error("业务异常: {}", e.getMessage(), e);
+        } else {
+            log.error("业务异常: {}", e.getMessage());
+        }
         return Result.error(e.getMessage());
     }
 

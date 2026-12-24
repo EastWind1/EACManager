@@ -16,6 +16,8 @@ var levelStr = []string{
 	"panic",
 }
 
+var currentLevel = log.LevelInfo
+
 func getLevel(str string) log.Level {
 	for i, v := range levelStr {
 		if v == str {
@@ -26,6 +28,10 @@ func getLevel(str string) log.Level {
 }
 
 func InitLogger(cfg *config.LogConfig) {
-	level := getLevel(cfg.Level)
-	log.SetLevel(level)
+	currentLevel = getLevel(cfg.Level)
+	log.SetLevel(currentLevel)
+}
+
+func IsDebugEnabled() bool {
+	return currentLevel <= log.LevelDebug
 }
