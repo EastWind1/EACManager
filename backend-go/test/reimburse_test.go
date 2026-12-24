@@ -164,6 +164,10 @@ func (s *ReimburseServiceTest) TestDelete() {
 
 	_, err = s.query.FindByID(s.Ctx, created.ID)
 	s.Error(err)
+
+	var detailCount int64
+	s.NoError(s.Tx.Table("reimburse_detail").Where("reimbursement_id = ?", created.ID).Count(&detailCount).Error)
+	s.Zero(detailCount)
 }
 
 // TestStateMachine 覆盖全部合法流转。

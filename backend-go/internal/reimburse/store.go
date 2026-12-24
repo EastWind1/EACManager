@@ -172,7 +172,11 @@ func (r *Repository) syncDetails(ctx context.Context, entity *Reimburse) error {
 }
 
 func (r *Repository) Delete(ctx context.Context, id uint) (bool, error) {
-	affected, err := gorm.G[*Reimburse](r.Ctx(ctx)).Select("Details").Where("id = ?", id).Delete(ctx)
+	// 明细没有数据库外键，删除主表前显式清理
+	if _, err := gorm.G[Detail](r.Ctx(ctx)).Where("reimbursement_id = ?", id).Delete(ctx); err != nil {
+		return false, errs.Wrap(err)
+	}
+	affected, err := gorm.G[*Reimburse](r.Ctx(ctx)).Where("id = ?", id).Delete(ctx)
 	if err != nil {
 		return false, errs.Wrap(err)
 	}

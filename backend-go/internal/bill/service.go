@@ -337,8 +337,8 @@ func (s *Service) Delete(ctx context.Context, ids []uint) (*result.ActionsResult
 			if bill.State != Created {
 				return errs.NewBizError("非创建状态不能删除")
 			}
-			// 先断开关联（附件模块负责删除文件），再删主表；明细由外键级联删除的语义
-			// 在 Delete 里显式执行
+			// 先断开关联（附件模块负责删除文件），再删主表；子表没有数据库外键，
+			// 负责人与明细在 Repository.Delete 中显式清理
 			if err = s.relSrv.UpdateAttachments(txCtx, bill.ID, nil); err != nil {
 				return err
 			}

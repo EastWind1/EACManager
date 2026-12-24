@@ -199,8 +199,8 @@ importers:
   .:
     dependencies:
       axios:
-        specifier: ^1.22.0
-        version: 1.22.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+        specifier: ^1.23.0
+        version: 1.23.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       pdfjs-dist:
         specifier: ^6.5.438
         version: 6.5.438
@@ -214,8 +214,8 @@ importers:
         specifier: ^5.7.6
         version: 5.7.6(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@volar/typescript@2.4.35(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))(@vue/language-core@3.4.4)(jiti@2.7.0)(sass-embedded@2.3.0)(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)(vue-tsc@3.4.4(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)))(@vue/compiler-sfc@3.5.48)(pinia@4.1.1(@vue/devtools-api@8.2.1)(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)(vue@3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)))(vue@3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
       vuetify:
-        specifier: ^4.4.1
-        version: 4.4.1(@vue/devtools-api@8.2.1)(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)(vite-plugin-vuetify@2.1.3)(vue@3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
+        specifier: ^4.4.2
+        version: 4.4.2(@vue/devtools-api@8.2.1)(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)(vite-plugin-vuetify@2.1.3)(vue@3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
       xlsx:
         specifier: file:vendor/xlsx-0.20.3.tgz
         version: file:vendor/xlsx-0.20.3.tgz
@@ -261,7 +261,7 @@ importers:
         version: 8.2.1(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@volar/typescript@2.4.35(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))(@vue/language-core@3.4.4)(jiti@2.7.0)(sass-embedded@2.3.0)(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)(vue-tsc@3.4.4(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)))(supports-color@8.1.1)(vue@3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
       vite-plugin-vuetify:
         specifier: ^2.1.3
-        version: 2.1.3(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@volar/typescript@2.4.35(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))(@vue/language-core@3.4.4)(jiti@2.7.0)(sass-embedded@2.3.0)(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)(vue-tsc@3.4.4(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)))(supports-color@8.1.1)(vue@3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))(vuetify@4.4.1)
+        version: 2.1.3(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@volar/typescript@2.4.35(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))(@vue/language-core@3.4.4)(jiti@2.7.0)(sass-embedded@2.3.0)(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)(vue-tsc@3.4.4(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)))(supports-color@8.1.1)(vue@3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))(vuetify@4.4.2)
       vite-plus:
         specifier: 'catalog:'
         version: 1.11.1(@types/node@26.6.12)(@vitest/ui@5.1.2)(@volar/typescript@2.4.35(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))(@vue/language-core@3.4.4)(jiti@2.7.0)(sass-embedded@2.3.0)(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)(vue-tsc@3.4.4(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
@@ -1468,8 +1468,8 @@ packages:
   asynckit@0.4.0:
     resolution: {integrity: sha512-Oei9OH4tRh0YqU3GxhX79dM/mwVgvbZJaSNaRk+bshkj0S5cfHcgYakreBjrHwatXKbz+IoIdYLxrKim2MjW0Q==}
 
-  axios@1.22.0:
-    resolution: {integrity: sha512-lVasoE0YvI6ep7jo1dAsukB7lV6VO7uqQZv03ylIc4g7Y2Vamnl0Fim+EBPgp24gUPgqbDXRAMvynAW4KK119g==}
+  axios@1.23.0:
+    resolution: {integrity: sha512-S/cGPf+AbgUwF3JU0/oGMEcYCKIcO7srHhHN+Y72g1cP/3pk/S0a7jF8plEXjc+d4QxmTshmK3m7tvSYnEYuCQ==}
 
   baseline-browser-mapping@2.11.46:
     resolution: {integrity: sha512-Jk24mGVzPSBapc3c6BQYCfVl0utM/TSF2m45rv7N751py9N6Xyfu+gDyAXEUxxREstjLmpCgHq4ucYuQaP9BQQ==}
@@ -1856,8 +1856,8 @@ packages:
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
 
-  magic-string@1.5.2:
-    resolution: {integrity: sha512-2qRBu+k3e4ZLm5+37y3SCuyZTKnb0wu+yl31AHzCOS18Ys4KU4KRhcVb07LEGwiU7biGuHR1Bc6bWlovOUByaA==}
+  magic-string@1.5.3:
+    resolution: {integrity: sha512-0sEF9Kk18C0lziFk/Dkn8b3q4pCSNp19gNJeWY1FfjMFAjIgq/PgGCq9qzwoTRSVNRkR+lNG0lM7wnsncgmB1w==}
 
   math-intrinsics@1.1.0:
     resolution: {integrity: sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==}
@@ -2214,8 +2214,8 @@ packages:
     resolution: {integrity: sha512-PLvwBVHOkT+I3o03s88ZTNf9xid1+7kS5qGKxIXUsC8iEfpmvRYCzptLiajDcpbS8tVmMUlAFQk9NdgF1UUQWA==}
     engines: {node: '>=6'}
 
-  tinybench@6.2.5:
-    resolution: {integrity: sha512-b/8GRMdnY4cqkfCLyaFpTGIv1qwfi3oT0mWaepwT++6Z/ZrYehNfZZ2JDKVLKGhNoEkS3IIB1ELtCT0XS5DtOA==}
+  tinybench@6.2.6:
+    resolution: {integrity: sha512-0VTuwLCnhglnPcrN1N4QAE2OIjYP25YJy6/o5YEYG6I9vrJ+z60WX4tLgozOyxo4M5P0XwLO/SnwPfH+mlR/Yg==}
     engines: {node: '>=20.0.0'}
 
   tinyexec@1.6.0:
@@ -2455,8 +2455,8 @@ packages:
       typescript:
         optional: true
 
-  vuetify@4.4.1:
-    resolution: {integrity: sha512-V0Gx0oS1hs8vCGYZUzAVyc/nvWHBpAQ+J5EOENqjCjlYGlSOIkLj9evfvgusLDzxcQi13imjwIYOOZSqFvaRNA==}
+  vuetify@4.4.2:
+    resolution: {integrity: sha512-ig9LyTQHs+vFc9uRgd3bYh5ZF0AWU2qb1Po7eqGDtb2CxdFMcMM9wRM+84f5fFUeShOYgCrmjtTdXuaDaIWByA==}
     peerDependencies:
       typescript: '>=5.4'
       vite-plugin-vuetify: '>=2.1.0'
@@ -2991,7 +2991,7 @@ snapshots:
       enhanced-resolve: 5.27.3
       jiti: 2.7.0
       lightningcss: 1.33.0
-      magic-string: 1.5.2
+      magic-string: 1.5.3
       source-map-js: 1.3.0
       tailwindcss: 4.3.5
 
@@ -3154,7 +3154,7 @@ snapshots:
       '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@volar/typescript@2.4.35(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))(@vue/language-core@3.4.4)(jiti@2.7.0)(sass-embedded@2.3.0)(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)(vue-tsc@3.4.4(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)))
       '@vitest/ui': 5.1.2(vitest@5.1.2)
       '@vitest/utils': 5.1.2
-      magic-string: 1.5.2
+      magic-string: 1.5.3
       pngjs: 7.0.0
       sirv: 3.0.2
       tinyrainbow: 3.2.1
@@ -3171,7 +3171,7 @@ snapshots:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
-      magic-string: 1.5.2
+      magic-string: 1.5.3
     optionalDependencies:
       vite: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@volar/typescript@2.4.35(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))(@vue/language-core@3.4.4)(jiti@2.7.0)(sass-embedded@2.3.0)(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)(vue-tsc@3.4.4(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))'
 
@@ -3183,7 +3183,7 @@ snapshots:
     dependencies:
       '@vitest/pretty-format': 5.1.2
       '@vitest/utils': 5.1.2
-      magic-string: 1.5.2
+      magic-string: 1.5.3
       pathe: 2.0.3
 
   '@vitest/spy@5.1.2': {}
@@ -3408,11 +3408,11 @@ snapshots:
       typescript: typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2
       vue: 3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)
 
-  '@vuetify/loader-shared@2.1.2(vue@3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))(vuetify@4.4.1)':
+  '@vuetify/loader-shared@2.1.2(vue@3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))(vuetify@4.4.2)':
     dependencies:
       upath: 2.0.1
       vue: 3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)
-      vuetify: 4.4.1(@vue/devtools-api@8.2.1)(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)(vite-plugin-vuetify@2.1.3)(vue@3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
+      vuetify: 4.4.2(@vue/devtools-api@8.2.1)(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)(vite-plugin-vuetify@2.1.3)(vue@3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
 
   '@vuetify/v0@1.5.0(@vue/devtools-api@8.2.1)(vue@3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))':
     dependencies:
@@ -3481,7 +3481,7 @@ snapshots:
 
   asynckit@0.4.0: {}
 
-  axios@1.22.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1):
+  axios@1.23.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1):
     dependencies:
       follow-redirects: 1.16.3(debug@4.4.3(supports-color@8.1.1))
       form-data: 4.0.7
@@ -3798,7 +3798,7 @@ snapshots:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  magic-string@1.5.2:
+  magic-string@1.5.3:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
 
@@ -4116,7 +4116,7 @@ snapshots:
 
   tapable@2.3.6: {}
 
-  tinybench@6.2.5: {}
+  tinybench@6.2.6: {}
 
   tinyexec@1.6.0: {}
 
@@ -4234,14 +4234,14 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  vite-plugin-vuetify@2.1.3(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@volar/typescript@2.4.35(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))(@vue/language-core@3.4.4)(jiti@2.7.0)(sass-embedded@2.3.0)(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)(vue-tsc@3.4.4(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)))(supports-color@8.1.1)(vue@3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))(vuetify@4.4.1):
+  vite-plugin-vuetify@2.1.3(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@volar/typescript@2.4.35(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))(@vue/language-core@3.4.4)(jiti@2.7.0)(sass-embedded@2.3.0)(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)(vue-tsc@3.4.4(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)))(supports-color@8.1.1)(vue@3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))(vuetify@4.4.2):
     dependencies:
-      '@vuetify/loader-shared': 2.1.2(vue@3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))(vuetify@4.4.1)
+      '@vuetify/loader-shared': 2.1.2(vue@3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))(vuetify@4.4.2)
       debug: 4.4.3(supports-color@8.1.1)
       upath: 2.0.1
       vite: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@volar/typescript@2.4.35(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))(@vue/language-core@3.4.4)(jiti@2.7.0)(sass-embedded@2.3.0)(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)(vue-tsc@3.4.4(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))'
       vue: 3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)
-      vuetify: 4.4.1(@vue/devtools-api@8.2.1)(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)(vite-plugin-vuetify@2.1.3)(vue@3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
+      vuetify: 4.4.2(@vue/devtools-api@8.2.1)(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)(vite-plugin-vuetify@2.1.3)(vue@3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
     transitivePeerDependencies:
       - supports-color
 
@@ -4314,11 +4314,11 @@ snapshots:
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
-      magic-string: 1.5.2
+      magic-string: 1.5.3
       obug: 3.0.0
       picomatch: 4.0.7
       std-env: 4.3.0
-      tinybench: 6.2.5
+      tinybench: 6.2.6
       tinyexec: 1.6.0
       tinyglobby: 0.2.17
       vite: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@volar/typescript@2.4.35(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))(@vue/language-core@3.4.4)(jiti@2.7.0)(sass-embedded@2.3.0)(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)(vue-tsc@3.4.4(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))'
@@ -4351,7 +4351,7 @@ snapshots:
       chokidar: 6.0.1
       confbox: 0.3.2
       local-pkg: 2.0.0
-      magic-string: 1.5.2
+      magic-string: 1.5.3
       mlly: 1.8.2
       nostics: 1.4.0
       pathe: 2.0.3
@@ -4392,13 +4392,13 @@ snapshots:
     optionalDependencies:
       typescript: typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2
 
-  vuetify@4.4.1(@vue/devtools-api@8.2.1)(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)(vite-plugin-vuetify@2.1.3)(vue@3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)):
+  vuetify@4.4.2(@vue/devtools-api@8.2.1)(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)(vite-plugin-vuetify@2.1.3)(vue@3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)):
     dependencies:
       '@vuetify/v0': 1.5.0(@vue/devtools-api@8.2.1)(vue@3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
       vue: 3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)
     optionalDependencies:
       typescript: typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2
-      vite-plugin-vuetify: 2.1.3(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@volar/typescript@2.4.35(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))(@vue/language-core@3.4.4)(jiti@2.7.0)(sass-embedded@2.3.0)(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)(vue-tsc@3.4.4(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)))(supports-color@8.1.1)(vue@3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))(vuetify@4.4.1)
+      vite-plugin-vuetify: 2.1.3(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@volar/typescript@2.4.35(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))(@vue/language-core@3.4.4)(jiti@2.7.0)(sass-embedded@2.3.0)(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)(vue-tsc@3.4.4(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)))(supports-color@8.1.1)(vue@3.5.48(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))(vuetify@4.4.2)
     transitivePeerDependencies:
       - '@adobe/leonardo-contrast-colors'
       - '@ant-design/colors'

@@ -317,11 +317,15 @@ func (r *Repository) syncDetails(ctx context.Context, entity *ServiceBill) error
 }
 
 func (r *Repository) Delete(ctx context.Context, id uint) (bool, error) {
-	// 子表没有数据库外键，删除主表前显式清理负责人关联
+	// 子表没有数据库外键，删除主表前显式清理负责人与明细
 	if _, err := gorm.G[Assignee](r.Ctx(ctx)).Where("service_bill_id = ?", id).Delete(ctx); err != nil {
 		return false, errs.Wrap(err)
 	}
-	affected, err := gorm.G[*ServiceBill](r.Ctx(ctx)).Select("Details").Where("id = ?", id).Delete(ctx)
+	// 泛型 API 不支持级联，必须主动删除子实体
+	if _, err := gorm.G[Detail](r.Ctx(ctx)).Where("service_bill_id = ?", id).Delete(ctx); err != nil {
+		return false, errs.Wrap(err)
+	}
+	affected, err := gorm.G[*ServiceBill](r.Ctx(ctx)).Where("id = ?", id).Delete(ctx)
 	if err != nil {
 		return false, errs.Wrap(err)
 	}

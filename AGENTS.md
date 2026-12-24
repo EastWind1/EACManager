@@ -67,6 +67,8 @@ compose 跑 postgres + backend + Caddy（静态文件、`/api` 反代、Let's En
 | `attachment` | `relative_path`(存储 key)、`type`、`status`(TEMP/TRANSIENT/PERSISTENT) |
 | `service_bill_attach_relation` / `reimburse_attach_relation` | 各业务模块**各自拥有**的关联表 |
 
+以上“FK”均为逻辑外键，`init_schema.sql` 当前没有定义任何 `FOREIGN KEY` 约束；明细、负责人与关联表的子行由业务在删除主表前显式清理。
+
 权限目录在启动时由各模块声明的清单 upsert 进 `sys_permission`（只增改，不删库中额外项）。
 
 `database/`: `init_schema.sql` 建库（含 `service_bill.number` / `reimbursement.number` 唯一索引）；
@@ -170,8 +172,8 @@ Go 测试读同一份 `config.yaml`，只把附件目录改到系统临时目录
 
 ### 数据访问
 
-- **JPA**：明细是双向关联，写入前必须绑定父实体；更新按 id 对账，保留行原地更新、移除行真删除。@Version 不设默认值。关联加载用 EntityGraph 显式声明。批量删除用 JPQL，不依赖派生 deleteBy。主键保持 IDENTITY，与 Go 共用 sequence。
-- **GORM**：统一使用泛型 API；整行写传指针，单列更新用 Select；动态条件从 Chain 累加，传给 gorm.G 的 DB 不能带子句；事务通过 context 传播；分页只在 BaseRepository.Page 做一次。服务层不直接 import GORM，复杂查询收在 store.go。
+- **JPA**：明细是双向关联，写入前必须绑定父实体；更新按 id 对账，保留行原地更新、移除行真删除。@Version 不设默认值。关联加载用 EntityGraph 显式声明。批量删除用 JPQL，不依赖派生 deleteBy。单据删除走 `deleteById`，明细依赖托管实体的 `cascade = ALL, orphanRemoval = true` 级联删除，负责人等标量关联需先显式删除。主键保持 IDENTITY，与 Go 共用 sequence。
+- **GORM**：统一使用泛型 API；整行写传指针，单列更新用 Select；动态条件从 Chain 累加，传给 gorm.G 的 DB 不能带子句；事务通过 context 传播；分页只在 BaseRepository.Page 做一次。服务层不直接 import GORM，复杂查询收在 store.go。删除单据时必须在 `Repository.Delete` 中先显式删除明细/负责人；不要用 `Select("Details")` 配合泛型 `Delete`+`Where` 做关联删除：泛型传入零值模型，取不到主键，空 `IN` 会被 GORM 静默跳过。
 
 ### 变更与验证
 
@@ -216,7 +218,7 @@ frontend/src/
 deploy/     版本化的部署描述（compose*.yml、caddy/Caddyfile），构建时复制到部署包
 database/   两端共享的 schema 与迁移（init_schema.sql）
 scripts/    build.sh、deploy.sh、backup.sh
-test/k6/    k6 接口压测脚本
+test/       k6 压测脚本（login / service-bill / reimburse / statistic / company）
 dist/       构建产物，不入库（deploy/ 为可直接发布的部署包）
 ocr-server/ Go 后端用的独立 FastAPI OCR 服务（uv 管理，PDF 先取文本层再降级 OCR）
 ```

@@ -167,6 +167,13 @@ func (s *BillServiceTest) TestDelete() {
 
 	_, err = s.App.Bill.Query.FindByID(s.Ctx, created.ID)
 	s.Error(err)
+
+	var detailCount int64
+	s.NoError(s.Tx.Table("service_bill_detail").Where("service_bill_id = ?", created.ID).Count(&detailCount).Error)
+	s.Zero(detailCount)
+	var assigneeCount int64
+	s.NoError(s.Tx.Table("service_bill_assignee").Where("service_bill_id = ?", created.ID).Count(&assigneeCount).Error)
+	s.Zero(assigneeCount)
 }
 
 // TestStateMachine 覆盖全部合法流转，以及撤销时日期列必须被清空。
