@@ -2,6 +2,17 @@ import 'vuetify/styles'
 import { createVuetify } from 'vuetify'
 import { zhHans } from 'vuetify/locale'
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
+
+export const THEME_STORAGE_KEY = 'theme'
+
+const savedTheme = localStorage.getItem(THEME_STORAGE_KEY)
+const defaultTheme =
+  savedTheme === 'light' || savedTheme === 'dark'
+    ? savedTheme
+    : matchMedia('(prefers-color-scheme: dark)').matches
+      ? 'dark'
+      : 'light'
+
 export default createVuetify({
   // 中文
   locale: {
@@ -17,7 +28,7 @@ export default createVuetify({
   },
   // 主题
   theme: {
-    defaultTheme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+    defaultTheme,
     utilities: false,
   },
   // 覆盖 TailWind CSS 默认断点

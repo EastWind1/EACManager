@@ -25,6 +25,7 @@
             { value: 50, title: '50' },
             { value: 100, title: '100' },
           ]"
+          mobile-breakpoint="sm"
           @update:options="loadItems"
         >
           <template #[`item.actions`]="{ item }">

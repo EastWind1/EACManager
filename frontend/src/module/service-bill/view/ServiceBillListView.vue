@@ -70,81 +70,79 @@
     </v-expansion-panels>
     <v-card class="mt-1">
       <template #title>
-        <v-row class="justify-between">
-          <v-col cols="3" md="2" v-if="selectedIds.length > 0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span v-if="selectedIds.length > 0" class="text-body-2">
             已选中 {{ selectedIds.length }} 项
-          </v-col>
-          <v-col>
-            <v-row class="justify-end" gap="0">
-              <v-btn
-                v-permission="Permission.SERVICE_BILL_CREATE"
-                :disabled="loading"
-                color="primary"
-                @click="create"
-              >
-                <template #prepend>
-                  <v-icon :icon="mdiPlus"></v-icon>
-                </template>
-                新增
-              </v-btn>
-              <v-btn
-                v-permission="Permission.SERVICE_BILL_IMPORT"
-                :disabled="loading"
-                variant="tonal"
-                @click="importFile"
-              >
-                <template #prepend>
-                  <v-icon :icon="mdiImport"></v-icon>
-                </template>
-                导入
-              </v-btn>
-              <v-btn
-                v-permission="Permission.SERVICE_BILL_EXPORT"
-                :disabled="loading"
-                variant="tonal"
-                @click="exportToZip"
-              >
-                <template #prepend>
-                  <v-icon :icon="mdiExport"></v-icon>
-                </template>
-                导出
-              </v-btn>
-              <v-btn
-                v-permission="Permission.SERVICE_BILL_ASSIGN"
-                :disabled="loading"
-                variant="tonal"
-                @click="openAssign"
-              >
-                <template #prepend>
-                  <v-icon :icon="mdiAccountSwitch"></v-icon>
-                </template>
-                指派
-              </v-btn>
-              <v-btn
-                v-permission="Permission.SERVICE_BILL_PROCESS"
-                :disabled="loading"
-                color="primary"
-                @click="process(selectedIds)"
-              >
-                <template #prepend>
-                  <v-icon :icon="mdiWrench"></v-icon>
-                </template>
-                开始处理
-              </v-btn>
-              <v-btn
-                v-permission="Permission.SERVICE_BILL_PROCESSED"
-                :disabled="loading"
-                color="primary"
-                @click="processed(selectedIds)"
-              >
-                <template #prepend>
-                  <v-icon :icon="mdiWrenchCheck"></v-icon>
-                </template>
-                处理完成
-              </v-btn>
-            </v-row>
-          </v-col>
-        </v-row>
+          </span>
+          <div class="ms-auto flex flex-wrap justify-end gap-2">
+            <v-btn
+              v-permission="Permission.SERVICE_BILL_CREATE"
+              :disabled="loading"
+              color="primary"
+              @click="create"
+            >
+              <template #prepend>
+                <v-icon :icon="mdiPlus"></v-icon>
+              </template>
+              新增
+            </v-btn>
+            <v-btn
+              v-permission="Permission.SERVICE_BILL_IMPORT"
+              :disabled="loading"
+              variant="tonal"
+              @click="importFile"
+            >
+              <template #prepend>
+                <v-icon :icon="mdiImport"></v-icon>
+              </template>
+              导入
+            </v-btn>
+            <v-btn
+              v-permission="Permission.SERVICE_BILL_EXPORT"
+              :disabled="loading"
+              variant="tonal"
+              @click="exportToZip"
+            >
+              <template #prepend>
+                <v-icon :icon="mdiExport"></v-icon>
+              </template>
+              导出
+            </v-btn>
+            <v-btn
+              v-permission="Permission.SERVICE_BILL_ASSIGN"
+              :disabled="loading"
+              variant="tonal"
+              @click="openAssign"
+            >
+              <template #prepend>
+                <v-icon :icon="mdiAccountSwitch"></v-icon>
+              </template>
+              指派
+            </v-btn>
+            <v-btn
+              v-permission="Permission.SERVICE_BILL_PROCESS"
+              :disabled="loading"
+              variant="tonal"
+              @click="process(selectedIds)"
+            >
+              <template #prepend>
+                <v-icon :icon="mdiWrench"></v-icon>
+              </template>
+              开始处理
+            </v-btn>
+            <v-btn
+              v-permission="Permission.SERVICE_BILL_PROCESSED"
+              :disabled="loading"
+              variant="tonal"
+              @click="processed(selectedIds)"
+            >
+              <template #prepend>
+                <v-icon :icon="mdiWrenchCheck"></v-icon>
+              </template>
+              处理完成
+            </v-btn>
+          </div>
+        </div>
       </template>
       <template #text>
         <v-data-table-server

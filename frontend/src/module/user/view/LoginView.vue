@@ -1,16 +1,19 @@
 <template>
   <v-main class="grid place-items-center">
-    <v-card class="min-w-lg p-10">
+    <v-card class="mx-4 w-full max-w-md p-6 sm:p-10">
       <v-card-title class="text-center">服务单管理系统</v-card-title>
-      <v-form ref="form" v-model="valid">
+      <v-form ref="form" v-model="valid" @submit.prevent="login">
         <v-text-field
           v-model="username"
+          autocomplete="username"
+          autofocus
           :prepend-inner-icon="mdiAccount"
           :rules="[required]"
           label="用户名"
         />
         <v-text-field
           v-model="password"
+          autocomplete="current-password"
           :append-inner-icon="showPassword ? mdiEye : mdiEyeOff"
           :prepend-inner-icon="mdiLock"
           :rules="[required]"
@@ -18,7 +21,14 @@
           label="密码"
           @click:append-inner="showPassword = !showPassword"
         ></v-text-field>
-        <v-btn :disabled="loading" block class="mt-2" color="primary" size="large" @click="login"
+        <v-btn
+          :disabled="loading"
+          :loading="loading"
+          block
+          class="mt-2"
+          color="primary"
+          size="large"
+          type="submit"
           >登录</v-btn
         >
       </v-form>
@@ -34,7 +44,6 @@ import { useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useUIStore } from '@/store/UIStore'
 import { useUserStore } from '../store/UserStore'
-import { useHotkey } from 'vuetify/framework'
 
 const store = useUIStore()
 const { success } = store
@@ -58,6 +67,9 @@ const required = (value: string) => !!value || '不能为空'
 
 // 登陆
 async function login() {
+  if (loading.value) {
+    return
+  }
   await form.value?.validate()
   if (!valid.value) {
     return
@@ -71,8 +83,6 @@ async function login() {
     await router.push('/')
   }
 }
-
-useHotkey('enter', login)
 
 onMounted(async () => {
   const status = await UserApi.getInitializationStatus()

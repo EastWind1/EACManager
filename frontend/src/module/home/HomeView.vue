@@ -68,6 +68,7 @@ import {
 } from '@mdi/js'
 import { useUserStore } from '@/module/user/store/UserStore'
 import { useTheme } from 'vuetify/framework'
+import { THEME_STORAGE_KEY } from '@/plugins/vuetify'
 import UserApi from '@/module/user/api/UserApi'
 import { Permission as UserPermission } from '@/module/user/model/Permission'
 import { Permission as CompanyPermission } from '@/module/company/model/Permission'
@@ -93,11 +94,9 @@ const drawer = ref(true)
 const isDark = computed({
   get: () => theme.current.value.dark,
   set: (value) => {
-    if (value) {
-      theme.change('dark')
-    } else {
-      theme.change('light')
-    }
+    const nextTheme = value ? 'dark' : 'light'
+    theme.change(nextTheme)
+    localStorage.setItem(THEME_STORAGE_KEY, nextTheme)
   },
 })
 

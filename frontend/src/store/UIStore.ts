@@ -62,7 +62,7 @@ export const useUIStore = defineStore('uiStore', () => {
     loading.value = false
   }
 
-  function notify(text: string, color: NotifyType, timeout = 2000) {
+  function notify(text: string, color: NotifyType, timeout = 4000) {
     notification.value = { text, color, timeout }
   }
 
@@ -70,15 +70,15 @@ export const useUIStore = defineStore('uiStore', () => {
     notification.value = null
   }
 
-  function success(text: string, timeout = 2000) {
+  function success(text: string, timeout = 4000) {
     notify(text, 'success', timeout)
   }
 
-  function info(text: string, timeout = 2000) {
+  function info(text: string, timeout = 4000) {
     notify(text, 'primary', timeout)
   }
 
-  function warning(text: string, timeout = 4000) {
+  function warning(text: string, timeout = 6000) {
     notify(text, 'warning', timeout)
   }
 

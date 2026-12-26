@@ -5,6 +5,7 @@
     :hide-default-footer="reimbursement!.details.length <= 10"
     :items="reimbursement!.details"
     item-key="id"
+    mobile-breakpoint="sm"
   >
     <!-- 最后一列显示操作按钮 -->
     <!-- 使用字符串表示插槽名称，防止 ESLint 报错 -->

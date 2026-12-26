@@ -6,11 +6,15 @@
     location="top right"
   >
     {{ notification?.text }}
+    <template #actions>
+      <v-btn :icon="mdiClose" slim variant="text" @click="show = false"></v-btn>
+    </template>
   </v-snackbar>
 </template>
 
 <script lang="ts" setup>
 import { computed } from 'vue'
+import { mdiClose } from '@mdi/js'
 import { storeToRefs } from 'pinia'
 import { useUIStore } from '@/store/UIStore'
 

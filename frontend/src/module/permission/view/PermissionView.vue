@@ -21,6 +21,7 @@
           density="comfortable"
           hover
           item-value="code"
+          mobile-breakpoint="sm"
           no-data-text="暂无角色"
         >
           <template #[`item.code`]="{ item }">

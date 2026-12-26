@@ -9,7 +9,7 @@
         成功: {{ data.successCount }} 条，失败: {{ data.failedCount }} 条
       </template>
       <template #text>
-        <v-data-table :headers="headers" :items="data.rows"></v-data-table>
+        <v-data-table :headers="headers" :items="data.rows" mobile-breakpoint="sm"></v-data-table>
       </template>
       <template #actions>
         <v-btn @click="show = false">
