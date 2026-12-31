@@ -4,6 +4,7 @@ import (
 	"backend-go/config"
 	"backend-go/internal/security"
 	"backend-go/pkg/errs"
+	"backend-go/pkg/util"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -402,14 +403,11 @@ func assertCanAccess(ctx context.Context, attachment *Attach) error {
 }
 
 func uniqueIDs(ids []uint) []uint {
-	seen := make(map[uint]bool, len(ids))
-	unique := make([]uint, 0, len(ids))
+	filtered := make([]uint, 0, len(ids))
 	for _, id := range ids {
-		if id == 0 || seen[id] {
-			continue
+		if id != 0 {
+			filtered = append(filtered, id)
 		}
-		seen[id] = true
-		unique = append(unique, id)
 	}
-	return unique
+	return util.Unique(filtered)
 }

@@ -18,17 +18,14 @@ var levelStr = []string{
 
 var currentLevel = log.LevelInfo
 
-func getLevel(str string) log.Level {
+func InitLogger(cfg *config.LogConfig) {
+	currentLevel = log.Level(0)
 	for i, v := range levelStr {
-		if v == str {
-			return log.Level(i)
+		if v == cfg.Level {
+			currentLevel = log.Level(i)
+			break
 		}
 	}
-	return log.Level(0)
-}
-
-func InitLogger(cfg *config.LogConfig) {
-	currentLevel = getLevel(cfg.Level)
 	log.SetLevel(currentLevel)
 }
 

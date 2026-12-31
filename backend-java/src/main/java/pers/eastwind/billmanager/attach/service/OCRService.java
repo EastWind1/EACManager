@@ -6,7 +6,6 @@ import io.github.mymonstercat.Model;
 import io.github.mymonstercat.ocr.InferenceEngine;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import pers.eastwind.billmanager.common.exception.BizException;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -31,8 +30,7 @@ public class OCRService {
         try {
             ocrResult = engine.runOcr(path.toString());
         } catch (Exception e) {
-            log.error("OCR 解析失败: {}", path.getFileName(), e);
-            throw new BizException("OCR 解析失败: " + e.getMessage(), e);
+            throw new IllegalStateException("OCR 解析失败: " + path.getFileName(), e);
         }
         log.info("OCR 解析完成: {} 耗时 {}ms", path.getFileName(), System.currentTimeMillis() - start);
         return ocrResult.getTextBlocks().stream().map(TextBlock::getText).toList();

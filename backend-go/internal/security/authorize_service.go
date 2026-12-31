@@ -3,6 +3,7 @@ package security
 import (
 	"backend-go/pkg/cache"
 	"backend-go/pkg/errs"
+	"backend-go/pkg/util"
 	"context"
 	"fmt"
 	"regexp"
@@ -31,11 +32,6 @@ func (s *AuthorizeService) InvalidateAuthUserCache() {
 // InvalidateAuthUser 清理指定用户对象缓存。
 func (s *AuthorizeService) InvalidateAuthUser(userID uint) {
 	s.cache.Delete(authUserCacheName, fmt.Sprintf("%d", userID))
-}
-
-// PermissionCodes 直接查询用户权限编码，供非 filter 场景组装 DTO 使用。
-func (s *AuthorizeService) PermissionCodes(ctx context.Context, userID uint) ([]string, error) {
-	return s.repo.FindPermissionsByUserID(ctx, userID)
 }
 
 // Permissions 按模块分组返回权限目录。
@@ -185,7 +181,7 @@ func (s *AuthorizeService) UserRoles(ctx context.Context, userID uint) ([]RoleDT
 }
 
 func (s *AuthorizeService) UserPermissions(ctx context.Context, userID uint) ([]PermissionDTO, error) {
-	codes, err := s.PermissionCodes(ctx, userID)
+	codes, err := s.repo.FindPermissionsByUserID(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -222,7 +218,7 @@ func (s *AuthorizeService) UserPermissionsByUserIDs(ctx context.Context, userIDs
 
 // SetUserRoles 整体替换用户的角色，返回写入后的角色列表。
 func (s *AuthorizeService) SetUserRoles(ctx context.Context, userID uint, roleCodes []string) ([]RoleDTO, error) {
-	uniqueCodes := unique(roleCodes)
+	uniqueCodes := util.Unique(roleCodes)
 	granted := make([]RoleDTO, 0, len(uniqueCodes))
 	err := s.repo.Transaction(ctx, func(txCtx context.Context) error {
 		if err := s.repo.DeleteUserRolesByUserID(txCtx, userID); err != nil {
@@ -285,7 +281,7 @@ func (s *AuthorizeService) UpdateRolePermissions(ctx context.Context, roleID uin
 		return nil, errs.NewBizError("角色不存在")
 	}
 
-	requested := uniqueUint(permissionIDs)
+	requested := util.Unique(permissionIDs)
 	permissions := make([]PermissionDTO, 0, len(requested))
 	err = s.repo.Transaction(ctx, func(txCtx context.Context) error {
 		if len(requested) > 0 {
@@ -365,32 +361,6 @@ func resolvePermissions(codes []string, byCode map[string]PermissionDTO) []Permi
 		}
 		seen[code] = struct{}{}
 		res = append(res, permission)
-	}
-	return res
-}
-
-func uniqueUint(values []uint) []uint {
-	seen := make(map[uint]struct{}, len(values))
-	res := make([]uint, 0, len(values))
-	for _, value := range values {
-		if _, ok := seen[value]; ok {
-			continue
-		}
-		seen[value] = struct{}{}
-		res = append(res, value)
-	}
-	return res
-}
-
-func unique(values []string) []string {
-	seen := make(map[string]struct{}, len(values))
-	res := make([]string, 0, len(values))
-	for _, value := range values {
-		if _, ok := seen[value]; ok {
-			continue
-		}
-		seen[value] = struct{}{}
-		res = append(res, value)
 	}
 	return res
 }

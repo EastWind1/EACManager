@@ -31,10 +31,6 @@ func (s *Service) Login(ctx context.Context, username, password string) (*LoginR
 	if err != nil {
 		return nil, err
 	}
-	return s.toLoginResult(ctx, res)
-}
-
-func (s *Service) toLoginResult(ctx context.Context, res *security.LoginResult) (*LoginResult, error) {
 	profile, err := s.profileRepo.FindByUserID(ctx, res.Account.ID)
 	if err != nil {
 		return nil, err

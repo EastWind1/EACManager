@@ -73,9 +73,18 @@ func (a *Authorize) HasAuthority(permission string) fiber.Handler {
 
 func (a *Authorize) HasAnyAuthority(permissions ...string) fiber.Handler {
 	return func(c fiber.Ctx) error {
-		granted, err := a.requestPermissions(c)
-		if err != nil {
-			return err
+		// 取当前请求的权限集合（首次调用时查库，之后复用）
+		granted, ok := c.Locals(permissionsKey{}).(map[string]struct{})
+		if !ok {
+			codes, err := a.permissionSvc.currentUserPermissionCodes(c)
+			if err != nil {
+				return err
+			}
+			granted = make(map[string]struct{}, len(codes))
+			for _, code := range codes {
+				granted[code] = struct{}{}
+			}
+			c.Locals(permissionsKey{}, granted)
 		}
 		for _, permission := range permissions {
 			if _, ok := granted[permission]; ok {
@@ -84,21 +93,4 @@ func (a *Authorize) HasAnyAuthority(permissions ...string) fiber.Handler {
 		}
 		return errs.NewAuthError("没有权限")
 	}
-}
-
-// requestPermissions 取当前请求的权限集合（首次调用时查库，之后复用）
-func (a *Authorize) requestPermissions(c fiber.Ctx) (map[string]struct{}, error) {
-	if cached, ok := c.Locals(permissionsKey{}).(map[string]struct{}); ok {
-		return cached, nil
-	}
-	codes, err := a.permissionSvc.currentUserPermissionCodes(c)
-	if err != nil {
-		return nil, err
-	}
-	granted := make(map[string]struct{}, len(codes))
-	for _, code := range codes {
-		granted[code] = struct{}{}
-	}
-	c.Locals(permissionsKey{}, granted)
-	return granted, nil
 }

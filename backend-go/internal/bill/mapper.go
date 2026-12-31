@@ -44,39 +44,31 @@ func (m *Mapper) Map(ctx context.Context, attachment *attach.DTO) (*DTO, error) 
 		if err != nil {
 			return nil, err
 		}
-		return m.fromGrid(rows)
+		// 按本模块规则顺序尝试表格映射，命中即返回；规则解析出错直接上报
+		for _, rule := range m.rules {
+			if !rule.CanMapGrid(rows) {
+				continue
+			}
+			dto, matched, err := rule.MapFromGrid(rows)
+			if err != nil {
+				return nil, err
+			}
+			if matched {
+				return dto, nil
+			}
+		}
+		return nil, errs.NewBizError("未配置映射规则")
 	}
 	texts, err := m.content.Texts(ctx, attachment)
 	if err != nil {
 		return nil, err
 	}
-	return m.fromTexts(texts)
-}
-
-// fromTexts 按本模块规则顺序尝试文本映射，命中即返回；规则解析出错直接上报
-func (m *Mapper) fromTexts(texts []string) (*DTO, error) {
+	// 按本模块规则顺序尝试文本映射，命中即返回；规则解析出错直接上报
 	for _, rule := range m.rules {
 		if !rule.CanMapTexts(texts) {
 			continue
 		}
 		dto, matched, err := rule.MapFromTexts(texts)
-		if err != nil {
-			return nil, err
-		}
-		if matched {
-			return dto, nil
-		}
-	}
-	return nil, errs.NewBizError("未配置映射规则")
-}
-
-// fromGrid 按本模块规则顺序尝试表格映射，命中即返回；规则解析出错直接上报
-func (m *Mapper) fromGrid(rows [][]string) (*DTO, error) {
-	for _, rule := range m.rules {
-		if !rule.CanMapGrid(rows) {
-			continue
-		}
-		dto, matched, err := rule.MapFromGrid(rows)
 		if err != nil {
 			return nil, err
 		}

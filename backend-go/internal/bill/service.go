@@ -69,7 +69,7 @@ func (s *Service) validateCompany(ctx context.Context, dto *DTO) error {
 }
 
 func (s *Service) resolveUserIDs(ctx context.Context, ids []uint) ([]uint, error) {
-	res := uniqueUint(ids)
+	res := util.Unique(ids)
 	for _, id := range res {
 		if err := s.ensureEnabledUser(ctx, id); err != nil {
 			return nil, err
@@ -85,23 +85,7 @@ func assigneeIDsFromDTO(assignees []AssigneeDTO) []uint {
 			ids = append(ids, assignee.ID)
 		}
 	}
-	return uniqueUint(ids)
-}
-
-func sameIDs(a, b []uint) bool {
-	if len(a) != len(b) {
-		return false
-	}
-	set := make(map[uint]struct{}, len(a))
-	for _, id := range a {
-		set[id] = struct{}{}
-	}
-	for _, id := range b {
-		if _, ok := set[id]; !ok {
-			return false
-		}
-	}
-	return true
+	return util.Unique(ids)
 }
 
 // ensureEnabledUser 校验显式指定的负责人；当前用户自身不查库，兼容测试里的合成登录身份。
@@ -278,7 +262,20 @@ func (s *Service) Update(ctx context.Context, dto *DTO) (*DTO, error) {
 			if err != nil {
 				return err
 			}
-			if !sameIDs(existingIDs, requestedIDs) {
+			same := len(existingIDs) == len(requestedIDs)
+			if same {
+				set := make(map[uint]struct{}, len(existingIDs))
+				for _, id := range existingIDs {
+					set[id] = struct{}{}
+				}
+				for _, id := range requestedIDs {
+					if _, ok := set[id]; !ok {
+						same = false
+						break
+					}
+				}
+			}
+			if !same {
 				if bill.State != Created && bill.State != Processing {
 					return errs.NewBizError("只有新建或处理中的单据才能指派")
 				}
@@ -570,7 +567,7 @@ func (s *Service) Export(ctx context.Context, ids []uint) (string, error) {
 		return "", err
 	}
 	if err = attach.GenerateExcelFromList(rows, excelPath); err != nil {
-		return "", errs.NewBizError("生成Excel失败: " + err.Error())
+		return "", err
 	}
 
 	zipPath, err := s.attachSrv.ZipDirectory(tempDir)
@@ -578,17 +575,4 @@ func (s *Service) Export(ctx context.Context, ids []uint) (string, error) {
 		return "", err
 	}
 	return zipPath, nil
-}
-
-func uniqueUint(values []uint) []uint {
-	seen := make(map[uint]struct{}, len(values))
-	res := make([]uint, 0, len(values))
-	for _, value := range values {
-		if _, ok := seen[value]; ok {
-			continue
-		}
-		seen[value] = struct{}{}
-		res = append(res, value)
-	}
-	return res
 }

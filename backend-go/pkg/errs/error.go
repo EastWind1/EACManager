@@ -85,6 +85,7 @@ func NewBizError(message string, e ...error) *BizError {
 	return err
 }
 
+// Wrap 保留已有业务异常，其余内部异常原样返回，不再伪装成业务异常。
 func Wrap(err error) error {
 	if err == nil {
 		return nil
@@ -92,7 +93,24 @@ func Wrap(err error) error {
 	if bizErr, ok := errors.AsType[*BizError](err); ok {
 		return bizErr
 	}
-	return NewBizError("", err)
+	return err
+}
+
+// IsBusinessError 判断是否为未包装内部原因的纯业务异常（业务、鉴权、未认证）。
+func IsBusinessError(err error) bool {
+	if err == nil {
+		return false
+	}
+	if bizErr, ok := errors.AsType[*BizError](err); ok {
+		return bizErr.Unwrap() == nil
+	}
+	if authErr, ok := errors.AsType[*AuthError](err); ok {
+		return authErr.Unwrap() == nil
+	}
+	if unauthErr, ok := errors.AsType[*UnauthError](err); ok {
+		return unauthErr.Unwrap() == nil
+	}
+	return false
 }
 
 type FileOpError struct {

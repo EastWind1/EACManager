@@ -92,13 +92,23 @@ func (r *Repository) FindAllWithDetails(ctx context.Context, ids []uint, scopeUs
 		}
 	}
 
-	detailsByBill, err := r.findDetailsByBillIDs(ctx, billIDs)
+	detailsByBill := make(map[uint][]Detail, len(billIDs))
+	details, err := gorm.G[Detail](r.Ctx(ctx)).Where("service_bill_id IN ?", billIDs).Order("id").Find(ctx)
 	if err != nil {
-		return nil, err
+		return nil, errs.Wrap(err)
 	}
-	companiesByID, err := r.findCompaniesByIDs(ctx, companyIDs)
-	if err != nil {
-		return nil, err
+	for _, detail := range details {
+		detailsByBill[detail.ServiceBillID] = append(detailsByBill[detail.ServiceBillID], detail)
+	}
+	companiesByID := make(map[uint]*company.Company, len(companyIDs))
+	if len(companyIDs) > 0 {
+		companies, err := gorm.G[company.Company](r.Ctx(ctx)).Where("id IN ?", companyIDs).Find(ctx)
+		if err != nil {
+			return nil, errs.Wrap(err)
+		}
+		for i := range companies {
+			companiesByID[companies[i].ID] = &companies[i]
+		}
 	}
 
 	for i := range bills {
@@ -108,34 +118,6 @@ func (r *Repository) FindAllWithDetails(ctx context.Context, ids []uint, scopeUs
 		}
 	}
 	return bills, nil
-}
-
-func (r *Repository) findDetailsByBillIDs(ctx context.Context, billIDs []uint) (map[uint][]Detail, error) {
-	details, err := gorm.G[Detail](r.Ctx(ctx)).Where("service_bill_id IN ?", billIDs).Order("id").Find(ctx)
-	if err != nil {
-		return nil, errs.Wrap(err)
-	}
-	res := make(map[uint][]Detail, len(billIDs))
-	for _, detail := range details {
-		billID := detail.ServiceBillID
-		res[billID] = append(res[billID], detail)
-	}
-	return res, nil
-}
-
-func (r *Repository) findCompaniesByIDs(ctx context.Context, ids []uint) (map[uint]*company.Company, error) {
-	res := make(map[uint]*company.Company, len(ids))
-	if len(ids) == 0 {
-		return res, nil
-	}
-	companies, err := gorm.G[company.Company](r.Ctx(ctx)).Where("id IN ?", ids).Find(ctx)
-	if err != nil {
-		return nil, errs.Wrap(err)
-	}
-	for i := range companies {
-		res[companies[i].ID] = &companies[i]
-	}
-	return res, nil
 }
 
 // FindByParam 只负责拼查询链；计数、排序与分页由 BaseRepository.Page 统一处理。

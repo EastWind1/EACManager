@@ -3,6 +3,7 @@ package pers.eastwind.billmanager.attach.util;
 import org.apache.commons.io.file.PathUtils;
 import org.apache.poi.ss.usermodel.*;
 import pers.eastwind.billmanager.common.exception.BizException;
+import pers.eastwind.billmanager.common.exception.FileOpException;
 
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -63,7 +64,7 @@ public class OfficeFileUtil {
                 PathUtils.createParentDirectories(targetFile);
                 Files.createFile(targetFile);
             } catch (IOException e) {
-                throw new BizException("创建 Excel 失败", e);
+                throw new FileOpException("创建 Excel 失败", targetFile, e);
             }
         }
         try (Workbook workbook = WorkbookFactory.create(true)) {
@@ -95,7 +96,7 @@ public class OfficeFileUtil {
                 workbook.write(fos);
             }
         } catch (IOException e) {
-            throw new BizException("写入 Excel 失败", e);
+            throw new FileOpException("写入 Excel 失败", targetFile, e);
         }
     }
 }

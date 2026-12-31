@@ -55,7 +55,7 @@ public class ControllerAdvice implements ResponseBodyAdvice<Object> {
                 response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
                 return jsonMapper.writeValueAsString(Result.ok(body));
             } catch (JacksonException e) {
-                throw new BizException("序列化失败");
+                throw new IllegalStateException("序列化失败", e);
             }
         }
         return Result.ok(body);
@@ -114,9 +114,9 @@ public class ControllerAdvice implements ResponseBodyAdvice<Object> {
         if (e.getCause() != null) {
             log.error("业务处理异常: {}", e.getMessage(), e);
         } else if (log.isDebugEnabled()) {
-            log.error("业务异常: {}", e.getMessage(), e);
+            log.warn("业务异常: {}", e.getMessage(), e);
         } else {
-            log.error("业务异常: {}", e.getMessage());
+            log.warn("业务异常: {}", e.getMessage());
         }
         return Result.error(e.getMessage());
     }

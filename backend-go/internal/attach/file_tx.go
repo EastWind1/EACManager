@@ -15,19 +15,6 @@ import (
 	确保一组文件操作事务
 */
 
-func validSrc(origin string) error {
-	if origin == "" {
-		return errs.NewFileOpError("源路径不能为空", "")
-	}
-	if !Exists(origin) {
-		return errs.NewFileOpError("源文件不存在", origin)
-	}
-	if IsDir(origin) {
-		return errs.NewFileOpError("源不是文件", origin)
-	}
-	return nil
-}
-
 // validTarget 检查目标路径；exist 表示期望它存在还是不存在。
 func validTarget(target string, exist bool) error {
 	if target == "" {
@@ -64,7 +51,16 @@ func execSingleOp(op *FileOp) (*FileOp, error) {
 		}
 		res = op
 	case FileOpCopy, FileOpMove:
-		if err = validSrc(op.Origin); err != nil {
+		if op.Origin == "" {
+			err = errs.NewFileOpError("源路径不能为空", "")
+			break
+		}
+		if !Exists(op.Origin) {
+			err = errs.NewFileOpError("源文件不存在", op.Origin)
+			break
+		}
+		if IsDir(op.Origin) {
+			err = errs.NewFileOpError("源不是文件", op.Origin)
 			break
 		}
 		if err = validTarget(op.Target, false); err != nil {

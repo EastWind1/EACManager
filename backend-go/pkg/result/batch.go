@@ -1,6 +1,8 @@
 package result
 
 import (
+	"backend-go/pkg/errs"
+
 	"github.com/gofiber/fiber/v3/log"
 )
 
@@ -48,8 +50,12 @@ func ExecuteActions[P any, R any](params []P, fn func(P) (R, error)) *ActionsRes
 		}
 		if err != nil {
 			result.Message = err.Error()
-			log.Errorf("操作参数: %v", p)
-			log.Errorf("异常: %v", err)
+			if errs.IsBusinessError(err) {
+				log.Warnf("操作参数: %v, 异常: %v", p, err)
+			} else {
+				log.Errorf("操作参数: %v", p)
+				log.Errorf("异常: %v", err)
+			}
 		}
 		results = append(results, result)
 	}

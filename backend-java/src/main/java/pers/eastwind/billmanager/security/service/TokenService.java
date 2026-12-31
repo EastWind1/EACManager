@@ -51,7 +51,7 @@ public class TokenService {
                     .withExpiresAt(now.plus(properties.getExpire(), ChronoUnit.SECONDS))
                     .sign(algorithm);
         } catch (JWTCreationException e) {
-            throw new BizException("JWT 签名失败", e);
+            throw new IllegalStateException("JWT 签名失败", e);
         }
     }
 

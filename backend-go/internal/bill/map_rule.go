@@ -110,11 +110,6 @@ func (r *WKMapRule) MapFromTexts(texts []string) (*DTO, bool, error) {
 	return &dto, true, nil
 }
 
-func matchNumberPattern(s string) bool {
-	matched, _ := regexp.MatchString(`^\d+\.?\d*$`, s)
-	return matched
-}
-
 func (r *WKMapRule) MapFromGrid(rows [][]string) (*DTO, bool, error) {
 	if !r.CanMapGrid(rows) {
 		return nil, false, nil
@@ -148,7 +143,11 @@ func (r *WKMapRule) MapFromGrid(rows [][]string) (*DTO, bool, error) {
 			}
 		} else {
 			// 普通列表项, 首个单元格为数字
-			if len(row) > 0 && matchNumberPattern(row[0]) {
+			matched := false
+			if len(row) > 0 {
+				matched, _ = regexp.MatchString(`^\d+\.?\d*$`, row[0])
+			}
+			if matched {
 				detail := DetailDTO{}
 				if len(row) > 1 {
 					detail.Device = row[1]

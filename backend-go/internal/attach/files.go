@@ -31,23 +31,15 @@ func ValidName(name string) error {
 	return nil
 }
 
-// EnsureWithin 校验 target 是否位于 base 目录内（含 base 自身）。
-func EnsureWithin(base, target string) error {
-	rel, err := filepath.Rel(base, target)
-	if err != nil {
-		return errs.NewBizError("路径不合法")
-	}
-	if rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-		return errs.NewBizError("路径不合法")
-	}
-	return nil
-}
-
 // SafeJoin 与 filepath.Join 同参数，但会校验拼接结果仍在 base 目录内。
 func SafeJoin(base string, elem ...string) (string, error) {
 	target := filepath.Join(append([]string{base}, elem...)...)
-	if err := EnsureWithin(base, target); err != nil {
-		return "", err
+	rel, err := filepath.Rel(base, target)
+	if err != nil {
+		return "", errs.NewBizError("路径不合法")
+	}
+	if rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return "", errs.NewBizError("路径不合法")
 	}
 	return target, nil
 }

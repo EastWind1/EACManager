@@ -86,18 +86,6 @@ func (r *BaseRepository[T]) Transaction(ctx context.Context, fn func(ctx context
 	}))
 }
 
-// orderBy 把客户端排序参数转成 clause.OrderBy
-func orderBy(param *result.QueryParam) clause.OrderBy {
-	columns := make([]clause.OrderByColumn, 0, len(param.Sorts))
-	for _, sort := range param.Sorts {
-		columns = append(columns, clause.OrderByColumn{
-			Column: clause.Column{Name: util.CamelToSnake(sort.Field)},
-			Desc:   sort.Direction == "desc",
-		})
-	}
-	return clause.OrderBy{Columns: columns}
-}
-
 // Page 只处理分页：计数、排序、偏移与结果组装
 //
 // - query 条件链，不包含查询和分页
@@ -123,7 +111,14 @@ func (r *BaseRepository[T]) Page(
 	}
 
 	if pageParam.HasSort() {
-		query = query.Order(orderBy(pageParam))
+		columns := make([]clause.OrderByColumn, 0, len(pageParam.Sorts))
+		for _, sort := range pageParam.Sorts {
+			columns = append(columns, clause.OrderByColumn{
+				Column: clause.Column{Name: util.CamelToSnake(sort.Field)},
+				Desc:   sort.Direction == "desc",
+			})
+		}
+		query = query.Order(clause.OrderBy{Columns: columns})
 	}
 	if pageParam.HasPage() {
 		// 翻页必须有确定顺序，否则同一批数据可能出现在相邻两页

@@ -206,8 +206,23 @@ func (s *AuthenticateService) UpdateAccount(ctx context.Context, id uint, roles 
 		requestedRoles = currentRoles
 	}
 	var granted []RoleDTO
-	if !isAdmin && !sameStrings(requestedRoles, currentRoles) {
-		return nil, errs.NewBizError("无权更改角色")
+	if !isAdmin {
+		same := len(requestedRoles) == len(currentRoles)
+		if same {
+			set := make(map[string]struct{}, len(requestedRoles))
+			for _, role := range requestedRoles {
+				set[role] = struct{}{}
+			}
+			for _, role := range currentRoles {
+				if _, ok := set[role]; !ok {
+					same = false
+					break
+				}
+			}
+		}
+		if !same {
+			return nil, errs.NewBizError("无权更改角色")
+		}
 	}
 	if isAdmin && roles != nil {
 		if slices.Contains(currentRoles, AdminRoleCode) && !slices.Contains(requestedRoles, AdminRoleCode) {
@@ -396,7 +411,11 @@ func (s *AuthenticateService) FindEnabledPage(ctx context.Context, param *result
 	dtos := make([]AuthorityUser, len(page.Items))
 	for i := range page.Items {
 		dtos[i] = *page.Items[i].ToDTO()
-		dtos[i].Roles = roleDTOs(rolesByUser[page.Items[i].ID])
+		roles := rolesByUser[page.Items[i].ID]
+		dtos[i].Roles = make([]RoleDTO, 0, len(roles))
+		for _, role := range roles {
+			dtos[i].Roles = append(dtos[i].Roles, *role.ToDTO())
+		}
 		dtos[i].Permissions = permissionsByUser[page.Items[i].ID]
 	}
 	return &result.PageResult[AuthorityUser]{
@@ -451,8 +470,14 @@ func (s *AuthenticateService) assertCanAssignRoles(ctx context.Context, roles []
 	if err != nil {
 		return err
 	}
-	if !containsAll(callerRoles, roles) {
-		return errs.NewBizError("无权授予未持有的角色")
+	set := make(map[string]struct{}, len(callerRoles))
+	for _, role := range callerRoles {
+		set[role] = struct{}{}
+	}
+	for _, role := range roles {
+		if _, ok := set[role]; !ok {
+			return errs.NewBizError("无权授予未持有的角色")
+		}
 	}
 	return nil
 }
@@ -463,43 +488,6 @@ func roleCodes(roles []RoleDTO) []string {
 		codes = append(codes, role.Code)
 	}
 	return codes
-}
-
-func roleDTOs(roles []Role) []RoleDTO {
-	res := make([]RoleDTO, 0, len(roles))
-	for _, role := range roles {
-		res = append(res, *role.ToDTO())
-	}
-	return res
-}
-
-func sameStrings(a, b []string) bool {
-	if len(a) != len(b) {
-		return false
-	}
-	set := make(map[string]struct{}, len(a))
-	for _, value := range a {
-		set[value] = struct{}{}
-	}
-	for _, value := range b {
-		if _, ok := set[value]; !ok {
-			return false
-		}
-	}
-	return true
-}
-
-func containsAll(owned, requested []string) bool {
-	set := make(map[string]struct{}, len(owned))
-	for _, value := range owned {
-		set[value] = struct{}{}
-	}
-	for _, value := range requested {
-		if _, ok := set[value]; !ok {
-			return false
-		}
-	}
-	return true
 }
 
 func (s *AuthenticateService) validUsername(username string) error {

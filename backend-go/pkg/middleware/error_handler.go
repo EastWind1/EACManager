@@ -9,37 +9,43 @@ import (
 	"github.com/gofiber/fiber/v3/log"
 )
 
-func logWithStack(logf func(string, ...any), msg string, stack []byte) {
+func logError(msg string, stack []byte) {
 	if len(stack) == 0 {
-		logf("%v", msg)
+		log.Errorf("%v", msg)
 		return
 	}
-	logf("%v\n%s", msg, stack)
+	log.Errorf("%v\n%s", msg, stack)
 }
 
 func ErrorHandler() fiber.ErrorHandler {
 	return func(c fiber.Ctx, err error) error {
-		if stackErr, ok := errors.AsType[errs.StackError](err); ok {
-			logWithStack(log.Errorf, stackErr.Error(), stackErr.Stack())
+		var bizError *errs.BizError
+		var authError *errs.AuthError
+		var unauthError *errs.UnauthError
+		var fileOpError *errs.FileOpError
 
-			var bizError *errs.BizError
-			var authError *errs.AuthError
-			var unauthError *errs.UnauthError
-			var fileOpError *errs.FileOpError
-			switch {
-			case errors.As(err, &bizError):
-				return c.Status(fiber.StatusBadRequest).JSON(result.Error[any](bizError.Error()))
-			case errors.As(err, &authError):
-				return c.Status(fiber.StatusForbidden).JSON(result.Error[any](authError.Error()))
-			case errors.As(err, &unauthError):
-				return c.Status(fiber.StatusUnauthorized).JSON(result.Error[any](unauthError.Error()))
-			case errors.As(err, &fileOpError):
-				return c.Status(fiber.StatusInternalServerError).JSON(result.Error[any](fileOpError.ErrorWithoutPath()))
-			}
+		status := fiber.StatusInternalServerError
+		message := "内部异常"
+		switch {
+		case errors.As(err, &bizError):
+			status = fiber.StatusBadRequest
+			message = bizError.Error()
+		case errors.As(err, &authError):
+			status = fiber.StatusForbidden
+			message = authError.Error()
+		case errors.As(err, &unauthError):
+			status = fiber.StatusUnauthorized
+			message = unauthError.Error()
+		case errors.As(err, &fileOpError):
+			message = fileOpError.ErrorWithoutPath()
 		}
 
-		// 其他未处理异常由 recover 打印 panic 栈，普通错误在此补采集堆栈
-		logWithStack(log.Errorf, err.Error(), errs.GetStack(err))
-		return c.Status(500).JSON(result.Error[any]("内部异常"))
+		if errs.IsBusinessError(err) {
+			log.Warnf("%v", err.Error())
+		} else {
+			// 其他未处理异常由 recover 打印 panic 栈，普通错误在此补采集堆栈
+			logError(err.Error(), errs.GetStack(err))
+		}
+		return c.Status(status).JSON(result.Error[any](message))
 	}
 }

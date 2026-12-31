@@ -48,7 +48,7 @@ func New(cfg *config.Config) (Cache, error) {
 	defer cancel()
 	if err := client.Ping(ctx).Err(); err != nil {
 		_ = client.Close()
-		return nil, fmt.Errorf("连接 Redis 缓存失败: %w", err)
+		return nil, err
 	}
 	log.Infof("Redis 缓存已连接: %s db=%d", cfg.Redis.Addr(), cfg.Redis.DB)
 	return &RedisCache{client: client}, nil

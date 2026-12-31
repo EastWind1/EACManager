@@ -27,17 +27,15 @@ func newJWTService(cfg *config.JWTConfig) *JWTService {
 	}
 }
 
-func newTokenID() string {
-	buf := make([]byte, 16)
-	if _, err := rand.Read(buf); err != nil {
-		return time.Now().Format("20060102150405.000000000")
-	}
-	return hex.EncodeToString(buf)
-}
-
 func (s *JWTService) GenerateToken(subject string) (string, string, error) {
 	now := time.Now()
-	id := newTokenID()
+	buf := make([]byte, 16)
+	var id string
+	if _, err := rand.Read(buf); err != nil {
+		id = time.Now().Format("20060102150405.000000000")
+	} else {
+		id = hex.EncodeToString(buf)
+	}
 	claims := tokenClaims{
 		ExpiresAt: jwt.NewNumericDate(now.Add(time.Duration(s.expire) * time.Second)),
 		IssuedAt:  jwt.NewNumericDate(now),
@@ -47,7 +45,7 @@ func (s *JWTService) GenerateToken(subject string) (string, string, error) {
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 	res, err := token.SignedString(s.secret)
 	if err != nil {
-		return "", "", errs.NewBizError("生成 Token 失败", err)
+		return "", "", err
 	}
 	return res, id, nil
 }

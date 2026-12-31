@@ -5,17 +5,12 @@ import (
 	"backend-go/internal/security"
 	"backend-go/pkg/errs"
 	"backend-go/pkg/result"
+	"backend-go/pkg/util"
 	"encoding/json"
-	"math"
 	"time"
 
 	"gorm.io/plugin/optimisticlock"
 )
-
-// roundMoney 金额统一保留两位小数。
-func roundMoney(value float64) float64 {
-	return math.Round(value*100) / 100
-}
 
 type State int
 
@@ -162,7 +157,7 @@ func (r *DTO) ToEntity() *Reimburse {
 		Number:        r.Number,
 		State:         r.State,
 		Summary:       r.Summary,
-		TotalAmount:   roundMoney(r.TotalAmount),
+		TotalAmount:   util.RoundMoney(r.TotalAmount),
 		ReimburseDate: r.ReimburseDate,
 		Remark:        r.Remark,
 	}
@@ -171,7 +166,7 @@ func (r *DTO) ToEntity() *Reimburse {
 		details[i] = Detail{
 			ID:     d.ID,
 			Name:   d.Name,
-			Amount: roundMoney(d.Amount),
+			Amount: util.RoundMoney(d.Amount),
 		}
 	}
 	entity.Details = details

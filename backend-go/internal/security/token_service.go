@@ -26,7 +26,7 @@ func (s *TokenService) Issue(userID uint) (string, error) {
 }
 
 func (s *TokenService) Verify(token string) (uint, error) {
-	if token == "" || s.IsRevoked(token) {
+	if token == "" || s.cache.HasFlag(tokenBlacklistName, tokenKey(token)) {
 		return 0, nil
 	}
 	subject, err := s.jwt.VerifyToken(token)
@@ -38,10 +38,6 @@ func (s *TokenService) Verify(token string) (uint, error) {
 		return 0, errs.NewUnauthError("Token 不合法")
 	}
 	return uint(id), nil
-}
-
-func (s *TokenService) IsRevoked(token string) bool {
-	return token != "" && s.cache.HasFlag(tokenBlacklistName, tokenKey(token))
 }
 
 func (s *TokenService) Revoke(token string) {

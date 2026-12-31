@@ -39,12 +39,14 @@ func (s *OCRService) ParseImage(path string) ([]string, error) {
 	start := time.Now()
 	res, err := req.Post(s.cfg.URL)
 	if err != nil {
-		log.Errorf("OCR 调用失败: %v - %v", s.cfg.URL, err)
 		return nil, err
 	}
 	log.Infof("OCR 调用完成: %v 耗时 %vms", filepath.Base(path), time.Since(start).Milliseconds())
 	var ocrResult OCRResult
-	if err = res.JSON(&ocrResult); err != nil || res.StatusCode() != 200 {
+	if err = res.JSON(&ocrResult); err != nil {
+		return nil, err
+	}
+	if res.StatusCode() != 200 {
 		return nil, errs.NewBizError(ocrResult.Msg)
 	}
 

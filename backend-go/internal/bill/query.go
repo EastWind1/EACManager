@@ -144,7 +144,14 @@ func (s *QueryService) FindByParam(ctx context.Context, param *QueryParam) (*res
 	if err != nil {
 		return nil, err
 	}
-	key := queryCacheKey(scope, param)
+	// 数据权限和查询参数一起纳入缓存键，避免跨用户复用结果。
+	raw, _ := json.Marshal(param)
+	sum := sha256.Sum256(raw)
+	scopeKey := "all"
+	if scope != nil {
+		scopeKey = fmt.Sprintf("user:%d", *scope)
+	}
+	key := scopeKey + ":" + hex.EncodeToString(sum[:])
 	var cached result.PageResult[DTO]
 	if s.cache.GetJSON(queryCacheName, key, &cached) {
 		return &cached, nil
@@ -159,17 +166,6 @@ func (s *QueryService) FindByParam(ctx context.Context, param *QueryParam) (*res
 	}
 	s.cache.SetJSON(queryCacheName, key, page, s.queryTTL)
 	return page, nil
-}
-
-// queryCacheKey 把数据权限和查询参数一起纳入缓存键，避免跨用户复用结果。
-func queryCacheKey(scope *uint, param *QueryParam) string {
-	raw, _ := json.Marshal(param)
-	sum := sha256.Sum256(raw)
-	scopeKey := "all"
-	if scope != nil {
-		scopeKey = fmt.Sprintf("user:%d", *scope)
-	}
-	return scopeKey + ":" + hex.EncodeToString(sum[:])
 }
 
 // FindAllForExport 导出读取；调用方拿到实体后即可直接生成文件，不再单独判断数据权限。
